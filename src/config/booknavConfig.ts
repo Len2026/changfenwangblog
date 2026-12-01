@@ -157,6 +157,12 @@ export const booknavConfig: BooknavGroup[] = [
                 desc: "飞萤之火自无梦的长夜亮起",
                 weight: 9,
             },
+            {
+                title: "哲风壁纸",
+                url: "https://haowallpaper.com/favicon.ico?v=75d5d586",
+                desc: "壁纸爱好者交流与分享的平台",
+                weight: 8,
+            },
         ],
     },
     {
@@ -171,7 +177,7 @@ export const booknavConfig: BooknavGroup[] = [
                 url: "https://maomu.com/news",
                 desc: "实时更新AI资讯，关注AI前沿动态",
                 icon: "https://maomu.com/img/logo.png",
-                weight: 8,
+                weight: 7,
             },
         ],
     },
