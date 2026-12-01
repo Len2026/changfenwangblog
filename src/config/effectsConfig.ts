@@ -1,4 +1,4 @@
-import type { SakuraConfig } from "../types/effectsConfig";
+import type { AuroraDustConfig, SakuraConfig } from "../types/effectsConfig";
 
 // 特效配置 - 集中管理所有动画特效
 
@@ -52,4 +52,14 @@ export const sakuraConfig: SakuraConfig = {
 
     // 层级，确保樱花在合适的层级显示
     zIndex: 100,
+};
+
+// 极光星尘特效：缓慢漂浮的同色光点（仅暗色模式显示，移植自 auroblog）
+export const auroraDustConfig: AuroraDustConfig = {
+    // 是否启用
+    enable: true,
+    // 基础数量（会按视口面积缩放，桌面端约 90 颗）
+    count: 90,
+    // 层级：位于壁纸之上、内容卡片之下
+    zIndex: 12,
 };

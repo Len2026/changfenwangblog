@@ -24,3 +24,9 @@ export type SakuraConfig = {
 	};
 	zIndex: number; // 层级，确保樱花在合适的层级显示
 };
+
+export type AuroraDustConfig = {
+	enable: boolean; // 是否启用极光星尘特效
+	count: number; // 星尘数量（按视口面积自适应缩放）
+	zIndex: number; // 层级
+};
