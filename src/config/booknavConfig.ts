@@ -160,8 +160,8 @@ export const booknavConfig: BooknavGroup[] = [
             {
                 title: "哲风壁纸",
                 url: "https://haowallpaper.com/",
-                icon: "https://haowallpaper.com/favicon.ico?v=75d5d586",
                 desc: "壁纸爱好者交流与分享的平台",
+                icon: "https://haowallpaper.com/favicon.ico?v=75d5d586",
                 weight: 8,
             },
         ],
