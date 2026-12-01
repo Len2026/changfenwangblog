@@ -6,7 +6,7 @@ image: "./cover.webp"
 tags: [建站, Astro, Cloudflare Pages, Waline]
 category: 建站记录
 slug: blog-online-cloudflare-pages
-draft: true
+draft: flase
 ---
 
 # 我的博客上线了：首次部署用 Cloudflare Pages，以后可能会搬到哪里
