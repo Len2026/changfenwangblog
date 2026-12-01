@@ -1,8 +1,8 @@
 <img src="./docs/images/1131.png" width = "350" height = "500" alt="Firefly" align=right />
 <div align="center">
 
-# 户目怀南的博客
-> 大模型应用开发 · 学习记录
+# Hu Mu Huai Nan's Blog
+> LLM Application Development · Learning Notes
 >
 > ![Node.js >= 22](https://img.shields.io/badge/node.js-%3E%3D22-brightgreen) 
 ![pnpm >= 11](https://img.shields.io/badge/pnpm-%3E%3D11-blue)
@@ -15,216 +15,216 @@
 
 
 ---
-📖 README：
-**[简体中文](README.md)**
+📖 README:
+[简体中文](README.md) | [繁體中文](docs/README.zh-TW.md) | **[English](README.en.md)** | [日本語](docs/README.ja.md) | [한국어](docs/README.ko.md)
 
-🚀 快速指南：
-[**🖥️在线站点**](https://blog.lernuo.tech/) 
+🚀 Quick Guide:
+[**🖥️ Live Site**](https://blog.lernuo.tech/) 
 
-⚡ 静态站点生成: 基于Astro的超快加载速度和SEO优化
+⚡ Static Site Generation: Blazing-fast loading speeds and SEO optimization powered by Astro
 
-🎨 现代化设计: 简洁美观的界面，支持自定义主题色
+🎨 Modern Design: A clean, beautiful interface with customizable theme colors
 
-📱 移动友好: 完美的响应式体验，移动端专项优化
+📱 Mobile Friendly: A perfect responsive experience, specially optimized for mobile
 
-🔧 高度可配置: 大部分功能模块均可通过配置文件自定义
+🔧 Highly Configurable: Most feature modules can be customized through configuration files
 
 <img alt="firefly1" src="./docs/images/first.webp" />
 <img alt="firefly2" src="./docs/images/second.webp" />
 
 >[!TIP]
 >
->这是一个基于 Firefly 主题模板的个人博客网站，构建于 Astro 框架之上。它具有现代设计、丰富的功能和出色的性能，是分享思想、知识和生活经验的理想平台。
+>A personal blog website based on the Firefly theme template, built on the Astro framework. With its modern design, rich features and excellent performance, it is an ideal platform for sharing thoughts, knowledge and life experiences.
 
-## ✨ 功能特性
+## ✨ Features
 
-### 核心功能
+### Core Features
 
-- [x] **Astro + Tailwind CSS** - 基于现代技术栈的超快静态站点生成
-- [x] **流畅动画** - Swup 页面过渡动画，提供丝滑的浏览体验
-- [x] **响应式设计** - 完美适配桌面端、平板和移动设备
-- [x] **全文搜索** - 基于 Pagefind 的客户端搜索，支持文章内容索引
+- [x] **Astro + Tailwind CSS** - Ultra-fast static site generation on a modern tech stack
+- [x] **Smooth Animations** - Swup page transition animations for a silky browsing experience
+- [x] **Responsive Design** - Perfectly adapts to desktop, tablet and mobile devices
+- [x] **Full-Text Search** - Pagefind-based client-side search with post content indexing
 
-### 个性化
-- [x] **文章布局** - 支持配置(单列)列表、网格(多列/瀑布流)布局
-- [x] **字体管理** - 支持自定义字体，丰富的字体选择器
-- [x] **页脚配置** - HTML 内容注入，完全自定义
-- [x] **亮暗色模式** - 支持亮色/暗色/跟随系统三种模式
-- [x] **导航栏自定义** - Logo、标题、链接全面自定义
-- [x] **壁纸模式切换** - 横幅壁纸、全屏透明壁纸、纯色背景
-- [x] **主题色自定义** - 360° 色相调节
-- [x] **侧边栏按页显示** - 本站定制：侧边栏仅在「关于」页面显示
+### Personalization
+- [x] **Post Layouts** - Configurable (single-column) list and grid (multi-column / masonry) layouts
+- [x] **Font Management** - Custom fonts with a rich font picker
+- [x] **Footer Configuration** - HTML content injection, fully customizable
+- [x] **Light / Dark Mode** - Supports light, dark and follow-system modes
+- [x] **Navbar Customization** - Logo, title and links fully customizable
+- [x] **Wallpaper Modes** - Banner wallpaper, fullscreen transparent wallpaper, solid-color background
+- [x] **Theme Color Customization** - 360° hue adjustment
+- [x] **Per-Page Sidebar** - Site customization: the sidebar is shown only on the "About" page
 
-### 页面组件
+### Page Components
    
-- [x] **留言板** - 支持留言页面
-- [x] **友情链接** - 精美的友情链接展示页面
-- [x] **评论系统** - 集成 Waline 评论系统（服务端自建，见下文）
-- [x] **访问量统计** - 支持调用 Waline 自带的访问量追踪
+- [x] **Guestbook** - A dedicated guestbook page
+- [x] **Friend Links** - A beautifully presented friend links page
+- [x] **Comment System** - Integrated Waline comment system (self-hosted server, see below)
+- [x] **Visit Statistics** - Supports Waline's built-in visit tracking
 
-### 内容增强
-- [x] **图片灯箱** - Fancybox 图片预览功能
-- [x] **浮动目录** - 动态显示文章目录，支持锚点跳转，在侧边栏目录隐藏后显示
-- [x] **侧边栏目录** - 动态显示文章目录，支持锚点跳转
-- [x] **增强代码块** - 基于 Expressive Code，支持代码折叠、行号、语言标识
-- [x] **数学公式支持** - KaTeX 渲染引擎，支持行内和块级公式
-- [x] **Markdown扩展** - 更多的 Markdown 扩展语法
+### Content Enhancements
+- [x] **Image Lightbox** - Fancybox image preview
+- [x] **Floating Table of Contents** - Dynamically shown post TOC with anchor jumps, displayed when the sidebar TOC is hidden
+- [x] **Sidebar Table of Contents** - Dynamically generated post TOC with anchor jumps
+- [x] **Enhanced Code Blocks** - Based on Expressive Code, with code folding, line numbers and language labels
+- [x] **Math Formula Support** - KaTeX rendering engine for inline and block formulas
+- [x] **Markdown Extensions** - More extended Markdown syntax
 
 ### SEO
-- [x] **SEO 优化** - 完整的 meta 标签和结构化数据
-- [x] **RSS 订阅** - 自动生成 RSS Feed
-- [x] **站点地图** - 自动生成 XML Sitemap，支持页面过滤配置
+- [x] **SEO Optimization** - Complete meta tags and structured data
+- [x] **RSS Feed** - Automatically generated RSS feed
+- [x] **Sitemap** - Automatically generated XML sitemap with page filtering configuration
 
-## 🚀 快速开始
+## 🚀 Getting Started
 
-### 环境要求
+### Requirements
 
 - Node.js ≥ 22
 - pnpm ≥ 11
 
-### 本地开发部署
+### Local Development & Deployment
 
-1. **克隆仓库：**
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/Len2026/changfenwangblog.git
    cd changfenwangblog
    ```
 
-2. **安装依赖：**
+2. **Install dependencies:**
    ```bash
-   # 如果没有安装 pnpm，先安装
+   # If pnpm is not installed, install it first
    npm install -g pnpm
    
-   # 安装项目依赖
+   # Install project dependencies
    pnpm install
    ```
 
-3. **配置博客：**
-   - 编辑 `src/config/` 目录下的配置文件自定义博客设置
+3. **Configure the blog:**
+   - Edit the configuration files under `src/config/` to customize your blog settings
 
-4. **启动开发服务器：**
+4. **Start the development server:**
    ```bash
    pnpm dev
    ```
-   博客将在 `http://localhost:4321` 可用
+   The blog will be available at `http://localhost:4321`
 
-### 平台托管部署
-本站部署于 **Cloudflare Pages**，与 GitHub 仓库关联，推送 `master` 分支后自动构建上线。
+### Hosted Deployment
+This site is deployed on **Cloudflare Pages**, linked to the GitHub repository; pushing to the `master` branch automatically builds and publishes it.
 
-   框架预设： `Astro`
+   Framework preset: `Astro`
 
-   根目录： `./`
+   Root directory: `./`
 
-   输出目录： `dist`
+   Output directory: `dist`
 
-   构建命令： `pnpm run build`
+   Build command: `pnpm run build`
 
-   安装命令： `pnpm install`
+   Install command: `pnpm install`
 
-   环境变量： `NODE_VERSION=22`
+   Environment variable: `NODE_VERSION=22`
 
-评论系统（Waline）独立部署：服务端运行于 Render（官方 Docker 镜像），数据库为 Neon PostgreSQL，通过 `src/config/commentConfig.ts` 中的 `serverURL` 与本站对接。
+The comment system (Waline) is deployed independently: the server runs on Render (official Docker image) with a Neon PostgreSQL database, connected to this site through the `serverURL` in `src/config/commentConfig.ts`.
 
-## 📖 配置说明
+## 📖 Configuration
 
-### 设置网站语言
+### Setting the Site Language
 
-要设置博客的默认语言，请编辑 `src/config/siteConfig.ts` 文件：
+To set the blog's default language, edit `src/config/siteConfig.ts`:
 
 ```typescript
-// 定义站点语言
+// Define the site language
 const SITE_LANG = "zh_CN";
 ```
 
-**支持的语言代码：**
-- `zh_CN` - 简体中文
-- `en` - 英文
+**Supported language codes:**
+- `zh_CN` - Simplified Chinese
+- `en` - English
 
-### 配置文件结构
+### Configuration File Structure
 
 ```
 src/
 ├── config/
-│   ├── index.ts              # 配置索引文件
-│   ├── siteConfig.ts         # 站点基础配置
-│   ├── backgroundWallpaper.ts # 背景壁纸配置
-│   ├── profileConfig.ts      # 用户资料配置
-│   ├── commentConfig.ts      # 评论系统配置
-│   ├── announcementConfig.ts # 公告配置
-│   ├── licenseConfig.ts      # 许可证配置
-│   ├── FooterConfig.html     # 页脚自定义内容
-│   ├── expressiveCodeConfig.ts # 代码高亮配置
-│   ├── sakuraConfig.ts       # 樱花特效配置
-│   ├── fontConfig.ts         # 字体配置
-│   ├── sidebarConfig.ts      # 侧边栏布局配置
-│   ├── navBarConfig.ts       # 导航栏配置
-│   ├── musicConfig.ts        # 音乐播放器配置
-│   ├── pioConfig.ts          # 看板娘配置
-│   ├── friendsConfig.ts      # 友链配置
-│   ├── sponsorConfig.ts      # 赞助配置
-│   └── coverImageConfig.ts   # 文章封面图配置
+│   ├── index.ts              # Configuration index file
+│   ├── siteConfig.ts         # Basic site configuration
+│   ├── backgroundWallpaper.ts # Background wallpaper configuration
+│   ├── profileConfig.ts      # User profile configuration
+│   ├── commentConfig.ts      # Comment system configuration
+│   ├── announcementConfig.ts # Announcement configuration
+│   ├── licenseConfig.ts      # License configuration
+│   ├── FooterConfig.html     # Custom footer content
+│   ├── expressiveCodeConfig.ts # Code highlighting configuration
+│   ├── sakuraConfig.ts       # Sakura effect configuration
+│   ├── fontConfig.ts         # Font configuration
+│   ├── sidebarConfig.ts      # Sidebar layout configuration
+│   ├── navBarConfig.ts       # Navbar configuration
+│   ├── musicConfig.ts        # Music player configuration
+│   ├── pioConfig.ts          # Mascot (Live2D) configuration
+│   ├── friendsConfig.ts      # Friend links configuration
+│   ├── sponsorConfig.ts      # Sponsor configuration
+│   └── coverImageConfig.ts   # Post cover image configuration
 ```
 
-## ⚙️ 文章 Frontmatter
+## ⚙️ Post Frontmatter
 
 ```yaml
 ---
 title: My First Blog Post
 published: 2023-09-09
 description: This is the first post of my new Astro blog.
-image: ./cover.jpg  # 或使用 "api" 来启用随机封面图
+image: ./cover.jpg  # Or use "api" to enable a random cover image
 tags: [Foo, Bar]
 category: Front-end
 draft: false
-lang: zh-CN      # 仅当文章语言与 `siteConfig.ts` 中的网站语言不同时需要设置
-pinned: false    # 置顶
-comment: true    # 是否允许评论
+lang: zh-CN      # Only needed when the post language differs from the site language in `siteConfig.ts`
+pinned: false    # Pin to top
+comment: true    # Allow comments
 ---
 ```
 
-## 🧩 Markdown 扩展语法
+## 🧩 Markdown Extensions
 
-除了 Astro 默认支持的 [GitHub Flavored Markdown](https://github.github.com/gfm/) 之外，还包含了一些额外的 Markdown 功能：
+In addition to the [GitHub Flavored Markdown](https://github.github.com/gfm/) supported by Astro by default, several extra Markdown features are included:
 
-- 提醒块（Admonitions） - 支持 GitHub, Obsidian, VitePress 三种风格主题配置
-- GitHub 仓库卡片
-- 基于 Expressive Code 的增强代码块
+- Admonitions - Theme configuration in GitHub, Obsidian and VitePress styles
+- GitHub repository cards
+- Enhanced code blocks based on Expressive Code
 
-## 🧞 指令
+## 🧞 Commands
 
-下列指令均需要在项目根目录执行：
+All commands are run from the project root:
 
 | Command                    | Action                                              |
 |:---------------------------|:----------------------------------------------------|
-| `pnpm install`             | 安装依赖                               |
-| `pnpm dev`                 | 在 `localhost:4321` 启动本地开发服务器        |
-| `pnpm build`               | 构建网站至 `./dist/`            |
-| `pnpm preview`             | 本地预览已构建的网站        |
-| `pnpm check`               | 检查代码中的错误                 |
-| `pnpm format`              | 使用Biome格式化您的代码                        |
-| `pnpm new-post <filename>` | 创建新文章                                   |
-| `pnpm astro ...`           | 执行 `astro add`, `astro check` 等指令    |
-| `pnpm astro --help`        | 显示 Astro CLI 帮助                        |
+| `pnpm install`             | Install dependencies                               |
+| `pnpm dev`                 | Start the local dev server at `localhost:4321`        |
+| `pnpm build`               | Build the site to `./dist/`            |
+| `pnpm preview`             | Preview the built site locally        |
+| `pnpm check`               | Check the code for errors                 |
+| `pnpm format`              | Format your code with Biome                        |
+| `pnpm new-post <filename>` | Create a new post                                   |
+| `pnpm astro ...`           | Run commands such as `astro add`, `astro check`    |
+| `pnpm astro --help`        | Show Astro CLI help                        |
 
-## 🙏 致谢
+## 🙏 Acknowledgements
 
-本博客基于 [Firefly](https://github.com/CuteLeaf/Firefly) 主题模板，该模板构建于 [Astro](https://astro.build) 框架和 [Tailwind CSS](https://tailwindcss.com) 之上。
+This blog is based on the [Firefly](https://github.com/CuteLeaf/Firefly) theme template, which is built on the [Astro](https://astro.build) framework and [Tailwind CSS](https://tailwindcss.com).
 
-### 技术栈
+### Tech Stack
 
 - [Astro](https://astro.build) 
 - [Tailwind CSS](https://tailwindcss.com) 
 - [Iconify](https://iconify.design)
 
-## 📝 许可协议
+## 📝 License
 
-本项目遵循 [MIT license](https://mit-license.org/) 开源协议，详细查看 [LICENSE](./LICENSE) 文件
+This project is open-sourced under the [MIT license](https://mit-license.org/); see the [LICENSE](./LICENSE) file for details.
 
-最初基于 [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)，该项目是从 [saicaca/fuwari](https://github.com/saicaca/fuwari) fork 而来。感谢所有原始贡献者的宝贵工作。
+Originally based on [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly), which was forked from [saicaca/fuwari](https://github.com/saicaca/fuwari). Thanks to all the original contributors for their valuable work.
 
-**版权声明：**
+**Copyright:**
 - Copyright (c) 2024 [saicaca](https://github.com/saicaca) - [fuwari](https://github.com/saicaca/fuwari)
 - Copyright (c) 2025 [CuteLeaf](https://github.com/CuteLeaf) - [Firefly](https://github.com/CuteLeaf/Firefly)
-- Copyright (c) 2026 [户目怀南](https://blog.lernuo.tech) - 个人博客
+- Copyright (c) 2026 [户目怀南](https://blog.lernuo.tech) - Personal blog
 
-根据 MIT 开源协议，你可以自由使用、修改、分发代码，但需保留上述版权声明。
+Under the MIT license, you are free to use, modify and distribute the code, provided the copyright notices above are retained.
