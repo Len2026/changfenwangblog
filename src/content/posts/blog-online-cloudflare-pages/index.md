@@ -18,7 +18,7 @@ draft: false
 ## 一、本站现在长什么样
 
 - 模板：Astro + Firefly（作者 Cuteleaf 的开源模板），我没有从零写前端，精力先放在内容上
-- 源码：放在 GitHub 仓库 `[Len2026/changfenwangblog](https://github.com/Len2026/changfenwangblog.git)`，本地在 VS Code 里用 pnpm 跑
+- 源码：放在 GitHub 仓库 [Len2026/changfenwangblog](https://github.com/Len2026/changfenwangblog.git)，本地在 VS Code 里用 pnpm 跑
 - 站名和身份：已经从模板作者的样子，换成了我自己的——「户目怀南的博客」
 - 正式地址：[https://blog.lernuo.tech](https://blog.lernuo.tech)
 
