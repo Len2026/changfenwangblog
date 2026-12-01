@@ -80,6 +80,10 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
             subtitle: [
                 "欢迎来到我的博客",
                 "技术|生活分享，和一些有趣的想法",
+                "在极光与代码之间，收集每一束微光。",
+                "Chasing light across the northern sky.",
+                "写代码，也写生活；记录，也发光。",
+                "Where quiet code meets the aurora.",
                 //"In Reddened Chrysalis, I Once Rest",
                 //"From Shattered Sky, I Free Fall",
                 //"Amidst Silenced Stars, I Deep Sleep",
@@ -97,9 +101,9 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
                 // 打字速度（毫秒）
                 speed: 100,
                 // 删除速度（毫秒）
-                deleteSpeed: 500,
+                deleteSpeed: 40,
                 // 完全显示后的暂停时间（毫秒）
-                pauseTime: 4000,
+                pauseTime: 2600,
             },
             // 是否显示标题下方的链接图标
             linksEnable: true,
@@ -144,11 +148,11 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
         // 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
         carousel: {
             // 是否启用壁纸轮播；关闭时保持每次刷新随机显示一张
-            enable: false,
+            enable: true,
             // 轮播切换间隔（毫秒）
-            interval: 5000,
+            interval: 9000,
             // 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马
-            transitionEffect: "zoom",
+            transitionEffect: "kenburns",
         },
         // 水波纹动画效果配置，开启会影响页面性能，增加内存占用，请根据自己的喜好开启
         waves: {
@@ -165,7 +169,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
                 // 桌面端是否启用渐变过渡
                 desktop: true,
                 // 移动端是否启用渐变过渡
-                mobile: true,
+                mobile: false,
             },
             // 渐变高度
             height: "10%",
@@ -206,7 +210,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
     // 背景透明度(opacity)不适用（全屏壁纸不透明）；导航栏透明模式由 fullscreen.navbar.transparentMode 控制，脱离 banner 的 navbar 配置
     fullscreen: {
         // 布局模式："classic" 经典文档流全屏壁纸，"hero" 固定全屏首屏壁纸
-        layout: "classic",
+        layout: "hero",
         // 图片位置
         position: "center",
         // 全屏壁纸模式的导航栏配置
