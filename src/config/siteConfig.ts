@@ -113,7 +113,7 @@ export const siteConfig: SiteConfig = {
             type: "image",
             value: "assets/images/logo/len.avif",
             valueDark: "assets/images/logo/len.avif",
-            alt: "✦",
+            alt: "户目怀南",
             //alt: "assets/images/logo/len.avif",
             //🍀✦
         },
