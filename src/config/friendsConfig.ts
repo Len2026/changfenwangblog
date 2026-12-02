@@ -68,6 +68,24 @@ export const friendsConfig: FriendLink[] = [
         weight: 6,
         enabled: true,
     },
+    {
+        title: "JustPureH2O",
+        imgurl: "https://justpureh2o.cn/avatar.jpg",
+        desc: "穷方圆平直之情，尽规矩准绳之用",
+        siteurl: "https://justpureh2o.cn/",
+        tags: ["Blog"],
+        weight: 5,
+        enabled: true,
+    },
+    {
+        title: "左沐の手册",
+        imgurl: "https://tu.mstzuomu.space/file/头像/1786942479049_azumahead.jpg",
+        desc: "热爱是拯救无趣人生的唯一途径",
+        siteurl: "https://azuma.mstzuomu.space",
+        tags: ["Blog"],
+        weight: 4,
+        enabled: true,
+    },
 ];
 
 // 获取启用的友链并进行排序
