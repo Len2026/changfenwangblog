@@ -29,7 +29,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "飞萤之火自无梦的长夜亮起，绽放在终竟的明天。",
         siteurl: "https://blog.cuteleaf.cn",
         tags: ["Blog"],
-        weight: 10, // 权重，数字越大排序越靠前
+        weight: 100, // 权重，数字越大排序越靠前
         enabled: true, // 是否启用
     },
     {
@@ -38,7 +38,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "Firefly主题模板文档",
         siteurl: "https://docs-firefly.cuteleaf.cn",
         tags: ["Docs"],
-        weight: 9,
+        weight: 99,
         enabled: true,
     },
     {
@@ -47,7 +47,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "The web framework for content-driven websites. ⭐️ Star to support our work!",
         siteurl: "https://github.com/withastro/astro",
         tags: ["Framework"],
-        weight: 8,
+        weight: 98,
         enabled: true,
     },
     {
@@ -56,7 +56,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "萌萌的萌博客，欢迎访问！",
         siteurl: "https://moe.blog",
         tags: ["Blog"],
-        weight: 7,
+        weight: 97,
         enabled: true,
     },
     {
@@ -65,7 +65,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "你记得花，花就开，你记得我，我就在",
         siteurl: "https://furinafans.com",
         tags: ["Blog"],
-        weight: 6,
+        weight: 96,
         enabled: true,
     },
     {
@@ -74,7 +74,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "穷方圆平直之情，尽规矩准绳之用",
         siteurl: "https://justpureh2o.cn/",
         tags: ["Blog"],
-        weight: 5,
+        weight: 95,
         enabled: true,
     },
     {
@@ -83,7 +83,16 @@ export const friendsConfig: FriendLink[] = [
         desc: "热爱是拯救无趣人生的唯一途径",
         siteurl: "https://azuma.mstzuomu.space",
         tags: ["Blog"],
-        weight: 4,
+        weight: 94,
+        enabled: true,
+    },
+    {
+        title: "萧小晓",
+        imgurl: "https://blog.lxlovo.top/assets/friends/png.png",
+        desc: "一个爱写文的菜鸡。",
+        siteurl: "https://blog.lxlovo.top",
+        tags: ["Blog"],
+        weight: 93,
         enabled: true,
     },
 ];
