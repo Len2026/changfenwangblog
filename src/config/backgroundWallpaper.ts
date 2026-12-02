@@ -37,15 +37,15 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
      */
     src: {
         // 桌面背景图片（支持单张或多张随机）
-        desktop: "assets/images/DesktopWallpaper/MagicalGirl.webp",
-        //desktop: [
-        //"assets/images/DesktopWallpaper/d1.avif",
-        //"assets/images/DesktopWallpaper/d2.avif",
-        //"assets/images/DesktopWallpaper/d3.avif",
-        //"assets/images/DesktopWallpaper/d4.avif",
-        //"assets/images/DesktopWallpaper/d5.avif",
-        //"assets/images/DesktopWallpaper/d6.avif",
-        //],
+        //desktop: "assets/images/DesktopWallpaper/MagicalGirl.webp",
+        desktop: [
+            "assets/images/DesktopWallpaper/MagicalGirl.webp",
+            "assets/images/DesktopWallpaper/lbxx.webp",
+            "assets/images/DesktopWallpaper/dlam.webp",
+            "assets/images/DesktopWallpaper/dw.jpg",
+            "assets/images/DesktopWallpaper/dw.webp",
+            "assets/images/DesktopWallpaper/tzhl.jpg",
+        ],
         // 移动背景图片（支持单张或多张随机）
         mobile: "assets/images/MobileWallpaper/dilidili.webp",
         //mobile: [
@@ -152,7 +152,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
             // 轮播切换间隔（毫秒）
             interval: 9000,
             // 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马
-            transitionEffect: "kenburns",
+            transitionEffect: "zoom",
         },
         // 水波纹动画效果配置，开启会影响页面性能，增加内存占用，请根据自己的喜好开启
         waves: {
