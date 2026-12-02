@@ -52,7 +52,7 @@ export const siteConfig: SiteConfig = {
 
     // 站点描述
     description:
-        "户目怀南的个人博客，分享技术与生活。",
+        "记录一些迟早会忘的事。",
 
     // 站点关键词
     keywords: [
@@ -113,8 +113,9 @@ export const siteConfig: SiteConfig = {
             type: "image",
             value: "assets/images/logo/len.avif",
             valueDark: "assets/images/logo/len.avif",
-            alt: "assets/images/logo/len.avif",
-            //🍀
+            alt: "✦",
+            //alt: "assets/images/logo/len.avif",
+            //🍀✦
         },
         // 导航栏标题
         title: "户目怀南",
