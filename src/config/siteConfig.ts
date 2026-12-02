@@ -110,12 +110,9 @@ export const siteConfig: SiteConfig = {
         // 例如: { type: "image", value: "assets/images/logo.png", valueDark: "assets/images/logo-dark.png", alt: "Logo" }
         // 使用 Astro 图标库时不需要设置 valueDark，图标会自动跟随主题亮暗色切换
         logo: {
-            type: "image",
-            value: "assets/images/logo/len.avif",
-            valueDark: "assets/images/logo/len.avif",
-            alt: "户目怀南",
-            //alt: "assets/images/logo/len.avif",
-            //🍀✦
+            type: "icon",
+            value: "material-symbols:auto-awesome-outline",
+            // 原头像图 logo，想换回改回 type: "image"、value/valueDark: "assets/images/logo/len.avif"、alt: "户目怀南"
         },
         // 导航栏标题
         title: "户目怀南",
