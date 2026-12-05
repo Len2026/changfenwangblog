@@ -1,0 +1,59 @@
+---
+import ProjectCard from "./ProjectCard.astro";
+import { getSortedProjects } from "@/utils/content-utils";
+import {
+    getFileDirFromPath,
+    removeFileExtension,
+    url,
+} from "@/utils/url-utils";
+import "@/styles/pages/card-grid.css";
+
+const projects = (await getSortedProjects())
+    .filter((project) => project.data.featured)
+    .slice(0, 3);
+
+const projectCards = projects.map((project) => ({
+    id: removeFileExtension(project.id),
+    title: project.data.title,
+    description: project.data.description,
+    image: project.data.image,
+    basePath: getFileDirFromPath(project.filePath || ""),
+    tags: project.data.tags,
+    published: project.data.published,
+    link: project.data.link,
+    status: project.data.status,
+}));
+---
+
+{projectCards.length > 0 && (
+    <section class="mb-4">
+        <header class="card-base p-4 md:p-5 mb-4 flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold">精选项目</h2>
+                <p class="text-sm text-neutral-500 mt-1">
+                    一些正在探索、开发和实践的项目
+                </p>
+            </div>
+
+            <a
+                href={url("/projects/")}
+                class="text-sm text-(--primary) hover:underline whitespace-nowrap"
+            >
+                查看全部 →
+            </a>
+        </header>
+
+        <div class="card-grid" style="--card-grid-min-width: 260px">
+            {projectCards.map((project) => (
+                <ProjectCard {...project} />
+            ))}
+        </div>
+    </section>
+)}
+
+<!-- 1. 复用 getSortedProjects()，不重复编写项目读取逻辑。 -->
+<!-- 2. 通过 featured 筛选精选项目。 -->
+<!-- 3. slice(0, 3) 控制首页最多显示三个项目。 -->
+<!-- 4. 复用 ProjectCard.astro，保证首页和项目列表页的卡片风格一致。 -->
+<!-- 5. 使用已有的 card-grid.css，让卡片自动响应式排列。 -->
+<!-- 这只是新增组件，不需要改造原来的项目列表页。 -->

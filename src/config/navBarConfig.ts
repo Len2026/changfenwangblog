@@ -36,6 +36,11 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
         ],
     });
 
+    // 项目（一级导航）
+    links.push(
+        LinkPresets.Projects
+    );
+
     //社交及其子菜单
     links.push({
         name: "社交",
@@ -60,7 +65,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
             LinkPresets.Dynamic,
 
             // 项目
-            LinkPresets.Projects,
+            //LinkPresets.Projects,
 
             // 相册
             LinkPresets.Gallery,
