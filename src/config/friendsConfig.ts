@@ -95,6 +95,15 @@ export const friendsConfig: FriendLink[] = [
         weight: 93,
         enabled: true,
     },
+    {
+        title: "ZhiJing’s Blog",
+        imgurl: "https://iwexe.top/avatar.webp",
+        desc: "Go with the flow.",
+        siteurl: "https://iwexe.top",
+        tags: ["Blog"],
+        weight: 92,
+        enabled: true,
+    },
 ];
 
 // 获取启用的友链并进行排序
