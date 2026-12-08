@@ -52,11 +52,11 @@ export const friendsConfig: FriendLink[] = [
     },
     {
         title: "萌博客",
-        imgurl: "https://moe.blog/content/templates/NULL_Pro/images/tx.jpg",
+        imgurl: "https://moe.blog/content/templates/moetheme/images/tx.webp",
         desc: "萌萌的萌博客，欢迎访问！",
         siteurl: "https://moe.blog",
         tags: ["Blog"],
-        weight: 97,
+        weight: 1,
         enabled: true,
     },
     {
@@ -65,7 +65,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "你记得花，花就开，你记得我，我就在",
         siteurl: "https://furinafans.com",
         tags: ["Blog"],
-        weight: 96,
+        weight: 2,
         enabled: true,
     },
     {
@@ -74,7 +74,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "穷方圆平直之情，尽规矩准绳之用",
         siteurl: "https://justpureh2o.cn/",
         tags: ["Blog"],
-        weight: 95,
+        weight: 3,
         enabled: true,
     },
     {
@@ -83,7 +83,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "热爱是拯救无趣人生的唯一途径",
         siteurl: "https://azuma.mstzuomu.space",
         tags: ["Blog"],
-        weight: 94,
+        weight: 4,
         enabled: true,
     },
     {
@@ -92,7 +92,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "一个爱写文的菜鸡。",
         siteurl: "https://blog.lxlovo.top",
         tags: ["Blog"],
-        weight: 93,
+        weight: 5,
         enabled: true,
     },
     {
@@ -101,7 +101,7 @@ export const friendsConfig: FriendLink[] = [
         desc: "Go with the flow.",
         siteurl: "https://iwexe.top",
         tags: ["Blog"],
-        weight: 92,
+        weight: 6,
         enabled: true,
     },
 ];
