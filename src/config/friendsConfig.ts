@@ -113,6 +113,24 @@ export const friendsConfig: FriendLink[] = [
         weight: 7,
         enabled: true,
     },
+    {
+        title: "池泛の小窝",
+        imgurl: "https://chortle.asia/uploads/image/avater_1786082652615.jpg",
+        desc: "山水有相逢，来日皆可期",
+        siteurl: "https://chortle.asia",
+        tags: ["Blog"],
+        weight: 8,
+        enabled: true,
+    },
+    {
+        title: "Muyu の 小窝",
+        imgurl: "https://muyuimg.cc.cd/file/blog/1788157305659_maomao.gif",
+        desc: "永远相信美好的事情即将发生",
+        siteurl: "https://muyudada.dpdns.org",
+        tags: ["Blog"],
+        weight: 9,
+        enabled: true,
+    },
 ];
 
 // 获取启用的友链并进行排序
