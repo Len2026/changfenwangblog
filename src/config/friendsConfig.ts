@@ -131,6 +131,25 @@ export const friendsConfig: FriendLink[] = [
         weight: 9,
         enabled: true,
     },
+    {
+        title: "张萌萌",
+        imgurl: "https://blog.nw177.cn/assets/avatar.webp",
+        desc: "春风得意马蹄疾 一日看尽长安花",
+        siteurl: "https://blog.nw177.cn",
+        tags: ["Blog"],
+        weight: 10,
+        enabled: true,
+    },
+    {
+        title: "氵工的博客",
+        imgurl: "https://www.729dhs.site/img/avatar.webp",
+        desc: "单片机开发、Linux、机器人与嵌入式项目的学习笔记与实践记录",
+        siteurl: "https://www.729dhs.site",
+        tags: ["Blog"],
+        weight: 11,
+        enabled: true,
+    },
+
 ];
 
 // 获取启用的友链并进行排序
