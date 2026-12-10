@@ -149,7 +149,24 @@ export const friendsConfig: FriendLink[] = [
         weight: 11,
         enabled: true,
     },
-
+    {
+        title: "DcElysion",
+        imgurl: "https://blog.dcelysion.cn/avatar.jpg",
+        desc: "唯有那份炫目，未曾忘却",
+        siteurl: "https://blog.dcelysion.cn/",
+        tags: ["Blog"],
+        weight: 12,
+        enabled: true,
+    },
+    {
+        title: "Blyの小破站～",
+        imgurl: "https://blyciallo.com/assets/avatar.jpg",
+        desc: "曼波波波～",
+        siteurl: "https://blyciallo.com",
+        tags: ["Blog"],
+        weight: 13,
+        enabled: true,
+    },
 ];
 
 // 获取启用的友链并进行排序
