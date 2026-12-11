@@ -1,15 +1,15 @@
 ---
 
 title: 认识一下 LangChain 一家：LangChain、LangGraph、LangSmith 是什么关系
-published: 2026-12-01
+published: 2026-12-11
 description: 这篇先做个家族介绍：它是一个人业余时间做出来的项目，创始人 Harrison Chase 与 Ankush Gola；LangChain 管组件、LangGraph 管流程、LangSmith 管观测；顺带说清它们的社区在哪里、还活不活跃。
-image: ""
+image: "./cover.webp"
 tags: [LangChain, LangGraph, LangSmith, Agent, 学习笔记]
 category: 大模型应用开发
 slug: meet-the-langchain-family
 series: 大模型学习笔记
 seriesOrder: 1
-draft: true
+draft: false
 
 ---
 
