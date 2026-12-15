@@ -1,0 +1,235 @@
+export interface Citation {
+	title: string;
+	url: string;
+	heading: string;
+	excerpt: string;
+}
+
+export interface BlogAnswer {
+	answer: string;
+	kind: string;
+	mode: "search" | "ai" | "fallback" | "catalog";
+	sources: Citation[];
+}
+
+export interface BlogQuestion {
+	question: string;
+	path: string;
+	context: string[];
+}
+
+interface PostMeta {
+	id: string;
+	title: string;
+	description: string;
+	tags: string[];
+	category: string;
+	password: boolean;
+	draft: boolean;
+}
+
+export class ChatError extends Error {}
+
+// Only permit public, same-site destinations. Never turn model text into HTML.
+function validate(value: BlogAnswer): BlogAnswer {
+	if (
+		typeof value?.answer !== "string" ||
+		!value.answer.trim() ||
+		!Array.isArray(value.sources) ||
+		value.sources.length > 3
+	)
+		throw new Error();
+	for (const source of value.sources) {
+		const link = new URL(source.url, location.origin);
+		if (
+			link.origin !== location.origin ||
+			!/^\/(?:posts\/.+|about\/)$/.test(link.pathname) ||
+			!source.url.startsWith("/") ||
+			link.search ||
+			typeof source.title !== "string" ||
+			typeof source.heading !== "string" ||
+			typeof source.excerpt !== "string"
+		)
+			throw new Error();
+	}
+	return value;
+}
+
+// A frame can span multiple network chunks, even in the middle of a Chinese character.
+async function readReply(
+	response: Response,
+	onDelta: (text: string) => void,
+): Promise<BlogAnswer> {
+	if (!response.headers.get("content-type")?.includes("application/x-ndjson")) {
+		return validate(await response.json());
+	}
+	if (!response.body) throw new Error();
+	const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+	let buffer = "";
+	let partial = "";
+	try {
+		while (true) {
+			const { value, done } = await reader.read();
+			buffer += done ? "\n" : value;
+			const lines = buffer.split("\n");
+			buffer = lines.pop() ?? "";
+			for (const line of lines) {
+				if (!line.trim()) continue;
+				const frame = JSON.parse(line);
+				if (frame.type === "done") return validate(frame.result);
+				if (frame.type !== "delta" || typeof frame.text !== "string")
+					throw new Error();
+				partial += frame.text;
+				onDelta(partial);
+			}
+			if (done) throw new Error();
+		}
+	} finally {
+		await reader.cancel().catch(() => {});
+	}
+}
+
+function keywords(text: string): Set<string> {
+	const tokens = new Set<string>();
+	for (const word of text
+		.normalize("NFKC")
+		.toLowerCase()
+		.match(/[a-z0-9]{2,}|[\u4e00-\u9fff]{2,}/g) ?? []) {
+		if (/^[a-z0-9]/.test(word)) tokens.add(word);
+		else
+			for (let i = 1; i < word.length; i++)
+				tokens.add(word.slice(i - 1, i + 1));
+	}
+	return tokens;
+}
+
+// Static deployments can still use the calendar's public metadata. The question
+// stays in this tab and is never sent as part of the directory request.
+async function catalog(
+	request: BlogQuestion,
+	signal: AbortSignal,
+): Promise<BlogAnswer> {
+	const response = await fetch("/api/allPostMeta.json", { signal });
+	if (!response.ok) throw new Error();
+	const rows: PostMeta[] = await response.json();
+	const posts = rows.filter(
+		(row) => row.draft === false && row.password === false,
+	);
+	const sources = posts.map((row) => ({
+		title: row.title,
+		heading: "",
+		excerpt: row.description,
+		url: `/posts/${row.id
+			.replace(/\.(mdx?|markdown)$/i, "")
+			.split("/")
+			.map(encodeURIComponent)
+			.join("/")}/`,
+	}));
+	const text = request.question;
+	const reply = (
+		answer: string,
+		selected: Citation[],
+		kind = "recommend",
+	): BlogAnswer =>
+		validate({ answer, sources: selected.slice(0, 3), mode: "catalog", kind });
+	const ordinal = text.match(/第([一二三123])篇/);
+	if (ordinal || /总结|摘要|概括|这篇|本文/.test(text)) {
+		const path = ordinal
+			? request.context["一二三123".indexOf(ordinal[1]) % 3]
+			: request.path === "/"
+				? request.context[0]
+				: request.path;
+		const item = sources.find((source) => source.url === path?.split("#")[0]);
+		return item
+			? reply(
+					item.excerpt || "这篇文章没有摘要，可以打开原文阅读。",
+					[item],
+					"summary",
+				)
+			: reply("当前文章不在公开目录里。可以看看这些文章。", sources, "missing");
+	}
+	if (/博主|关于我|你是谁|作者|项目/.test(text)) {
+		return reply("可以从「关于我」了解博主和项目。", [
+			{ url: "/about/", title: "关于我", heading: "", excerpt: "" },
+		]);
+	}
+	if (!posts.length) return reply("博客暂时还没有公开文章。", [], "empty");
+	const query = keywords(
+		text.replace(
+			/博客|文章|介绍|一下|怎么|什么|关于|推荐|几篇|相关|哪些|可以|最新|是做|想看|一篇/g,
+			" ",
+		),
+	);
+	const required = [...query].filter((word) => /^[a-z0-9]/.test(word));
+	const matches = posts
+		.map((row, index) => {
+			const labels = [row.title, row.category, ...row.tags].join(" ");
+			const topics = keywords(labels);
+			if (/开发|编程|建站|软件|运维|算法|前端|后端/.test(labels)) {
+				topics.add("技术");
+			}
+			const description = keywords(row.description);
+			let score = 0;
+			for (const word of query) {
+				if (topics.has(word)) score += 3;
+				else if (word !== "技术" && description.has(word)) score++;
+			}
+			if (
+				required.some((word) => !topics.has(word) && !description.has(word))
+			) {
+				score = 0;
+			}
+			return { source: sources[index], score };
+		})
+		.filter((item) => item.score > 0)
+		.sort((a, b) => b.score - a.score);
+	if (matches.length)
+		return reply(
+			"以下文章的标题、标签或摘要里有相关内容。",
+			matches.map((m) => m.source),
+		);
+	return reply(
+		query.size
+			? "没找到匹配的文章。可以换个关键词，或看看最近的文章。"
+			: "这是最近发布的文章。",
+		sources,
+		query.size ? "empty" : "recommend",
+	);
+}
+
+export async function askBlog(
+	api: string,
+	request: BlogQuestion,
+	signal: AbortSignal,
+	onDelta: (text: string) => void,
+): Promise<BlogAnswer> {
+	if (api) {
+		try {
+			const response = await fetch(`${api}/chat`, {
+				method: "POST",
+				signal,
+				credentials: "omit",
+				referrerPolicy: "no-referrer",
+				headers: {
+					"Content-Type": "application/json",
+					Accept: "application/x-ndjson",
+				},
+				body: JSON.stringify(request),
+			});
+			if (response.status === 429) {
+				const wait = Number(response.headers.get("Retry-After"));
+				throw new ChatError(
+					wait > 0
+						? `提问有点频繁，请在 ${wait} 秒后重试。`
+						: "提问有点频繁，请稍后再试。",
+				);
+			}
+			if (response.status === 422)
+				throw new ChatError("提问内容无效，请修改后重试。");
+			if (response.ok) return await readReply(response, onDelta);
+		} catch (error) {
+			if (signal.aborted || error instanceof ChatError) throw error;
+		}
+	}
+	return catalog(request, signal);
+}
