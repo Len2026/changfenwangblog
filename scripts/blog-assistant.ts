@@ -14,7 +14,6 @@ export function assistantIntegration(): AstroIntegration {
 	);
 	let child: ChildProcess | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	let customApi = false;
 
 	function stop() {
 		clearTimeout(timer);
@@ -46,8 +45,21 @@ export function assistantIntegration(): AstroIntegration {
 	return {
 		name: "blog-assistant",
 		hooks: {
-			"astro:server:setup": ({ server }) => {
-				customApi = Boolean(server.config.env.PUBLIC_BLOG_AI_URL?.trim());
+			"astro:server:setup": ({ server, logger }) => {
+				if (server.config.env.PUBLIC_BLOG_AI_URL?.trim()) return;
+				// Vite can replace its HTTP server on a config edit without a fresh
+				// astro:server:start. Bind the companion to the actual listening port.
+				const http = server.httpServer;
+				if (!http) return;
+				const launch = () => {
+					const address = http.address();
+					if (!address || typeof address === "string" || child) return;
+					const args = [String(address.port)];
+					if (address.address.includes(":")) args.push("--ipv6");
+					child = start("dev_server.py", args, (s) => logger.warn(s));
+				};
+				if (http.listening) launch();
+				else http.once("listening", launch);
 				server.watcher.on("all", (_event, path) => {
 					if (
 						!child ||
@@ -59,13 +71,7 @@ export function assistantIntegration(): AstroIntegration {
 					clearTimeout(timer);
 					timer = setTimeout(() => child?.stdin?.write("refresh\n"), 1000);
 				});
-				server.httpServer?.once("close", stop);
-			},
-			"astro:server:start": ({ address, logger }) => {
-				if (customApi || child) return;
-				const args = [String(address.port)];
-				if (address.address.includes(":")) args.push("--ipv6");
-				child = start("dev_server.py", args, (s) => logger.warn(s));
+				http.once("close", stop);
 			},
 			"astro:server:done": stop,
 			"astro:build:done": async ({ dir, logger }) => {

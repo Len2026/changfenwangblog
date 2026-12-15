@@ -54,12 +54,8 @@ import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
-import { assistantConfig } from "./src/config/assistantConfig";
+import { assistantEnabled } from "./src/config/assistantConfig";
 import { assistantIntegration } from "./scripts/blog-assistant";
-
-const assistantEnabled = process.env.BLOG_ASSISTANT_ENABLED === undefined
-    ? assistantConfig.enable
-    : process.env.BLOG_ASSISTANT_ENABLED === "true";
 
 if (process.env.NODE_ENV === "development") {
     setMaxListeners(20);
@@ -358,7 +354,8 @@ export default defineConfig({
         }),
     },
     vite: {
-        define: { __BLOG_ASSISTANT_ENABLED__: JSON.stringify(assistantEnabled) },
+        // 同时预览写作版和助手版时，避免 Vite 预构建依赖互相失效。
+        ...(assistantEnabled ? { cacheDir: "node_modules/.vite-blog-assistant" } : {}),
         plugins: [tailwindcss()],
         server: {
             watch: {

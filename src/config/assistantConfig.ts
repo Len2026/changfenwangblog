@@ -3,3 +3,8 @@
 export const assistantConfig: { enable: boolean } = {
 	enable: false,
 };
+
+// 仅供 Astro 配置及服务端页面直接导入。开发与构建共用相同判断。
+const override = globalThis.process?.env.BLOG_ASSISTANT_ENABLED;
+export const assistantEnabled: boolean =
+	override === undefined ? assistantConfig.enable : override === "true";

@@ -1,3 +1,4 @@
+import { assistantEnabled } from "@/config/assistantConfig";
 import { getSortedPosts } from "@/utils/content-utils";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getFileDirFromPath } from "@/utils/url-utils";
@@ -5,8 +6,7 @@ import { getFileDirFromPath } from "@/utils/url-utils";
 async function readingMeta(
 	post: Awaited<ReturnType<typeof getSortedPosts>>[number],
 ) {
-	if (!__BLOG_ASSISTANT_ENABLED__ || post.data.draft || post.data.password)
-		return {};
+	if (!assistantEnabled || post.data.draft || post.data.password) return {};
 	const src = post.data.image;
 	let cover = "";
 	if (src && !/^(?:[a-z]+:|\/\/)/i.test(src)) {
