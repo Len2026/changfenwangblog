@@ -3,6 +3,7 @@ export interface Citation {
 	url: string;
 	heading: string;
 	excerpt: string;
+	tags?: string[];
 }
 
 export interface BlogAnswer {
@@ -10,15 +11,22 @@ export interface BlogAnswer {
 	kind: string;
 	mode: "search" | "ai" | "fallback" | "catalog";
 	sources: Citation[];
+	suggestion?: string | null;
+	confidence?: "high" | "related" | "none";
 }
 
 export interface BlogQuestion {
 	question: string;
 	path: string;
 	context: string[];
+	earlier?: string[];
 }
 
-interface PostMeta {
+export interface PostMeta {
+	cover?: string;
+	series?: string;
+	seriesOrder?: number;
+	publishedDate?: string;
 	id: string;
 	title: string;
 	description: string;
@@ -35,6 +43,7 @@ function validate(value: BlogAnswer): BlogAnswer {
 	if (
 		typeof value?.answer !== "string" ||
 		!value.answer.trim() ||
+		(value.suggestion != null && typeof value.suggestion !== "string") ||
 		!Array.isArray(value.sources) ||
 		value.sources.length > 3
 	)
@@ -45,10 +54,15 @@ function validate(value: BlogAnswer): BlogAnswer {
 			link.origin !== location.origin ||
 			!/^\/(?:posts\/.+|about\/)$/.test(link.pathname) ||
 			!source.url.startsWith("/") ||
+			/^\/[/\\]/.test(source.url) ||
+			/%(?![0-9a-f]{2})/i.test(source.url) ||
 			link.search ||
 			typeof source.title !== "string" ||
 			typeof source.heading !== "string" ||
-			typeof source.excerpt !== "string"
+			typeof source.excerpt !== "string" ||
+			(source.tags !== undefined &&
+				(!Array.isArray(source.tags) ||
+					!source.tags.every((t) => typeof t === "string")))
 		)
 			throw new Error();
 	}
@@ -89,7 +103,7 @@ async function readReply(
 	}
 }
 
-function keywords(text: string): Set<string> {
+export function keywords(text: string): Set<string> {
 	const tokens = new Set<string>();
 	for (const word of text
 		.normalize("NFKC")
@@ -103,28 +117,44 @@ function keywords(text: string): Set<string> {
 	return tokens;
 }
 
+export interface ReadingPost extends PostMeta, Omit<Citation, "tags"> {}
+
+export async function readCatalog(
+	signal?: AbortSignal,
+): Promise<ReadingPost[]> {
+	const response = await fetch("/api/allPostMeta.json", { signal });
+	if (!response.ok) throw new Error("目录不可用");
+	const rows: PostMeta[] = await response.json();
+	return rows
+		.filter((row) => row.draft === false && row.password === false)
+		.flatMap((row) => {
+			const parts = row.id.replace(/\.(mdx?|markdown)$/i, "").split("/");
+			if (
+				parts.some(
+					(part) =>
+						!part || part === "." || part === ".." || /[\\?#]/.test(part),
+				)
+			)
+				return [];
+			return [
+				{
+					...row,
+					heading: "",
+					excerpt: row.description,
+					url: `/posts/${parts.map(encodeURIComponent).join("/")}/`,
+				},
+			];
+		});
+}
+
 // Static deployments can still use the calendar's public metadata. The question
 // stays in this tab and is never sent as part of the directory request.
 async function catalog(
 	request: BlogQuestion,
 	signal: AbortSignal,
 ): Promise<BlogAnswer> {
-	const response = await fetch("/api/allPostMeta.json", { signal });
-	if (!response.ok) throw new Error();
-	const rows: PostMeta[] = await response.json();
-	const posts = rows.filter(
-		(row) => row.draft === false && row.password === false,
-	);
-	const sources = posts.map((row) => ({
-		title: row.title,
-		heading: "",
-		excerpt: row.description,
-		url: `/posts/${row.id
-			.replace(/\.(mdx?|markdown)$/i, "")
-			.split("/")
-			.map(encodeURIComponent)
-			.join("/")}/`,
-	}));
+	const posts = await readCatalog(signal);
+	const sources: Citation[] = posts;
 	const text = request.question;
 	const reply = (
 		answer: string,
@@ -133,6 +163,15 @@ async function catalog(
 	): BlogAnswer =>
 		validate({ answer, sources: selected.slice(0, 3), mode: "catalog", kind });
 	const ordinal = text.match(/第([一二三123])篇/);
+	if (/上上轮|上上次|之前那篇|最开始那篇/.test(text)) {
+		const path = text.includes("最开始")
+			? request.earlier?.at(-1)
+			: request.earlier?.[0];
+		const item = sources.find((s) => s.url === path?.split("#")[0]);
+		return item
+			? reply(item.excerpt || "请打开原文阅读。", [item], "summary")
+			: reply("没有可用的更早引用。", [], "missing");
+	}
 	if (ordinal || /总结|摘要|概括|这篇|本文/.test(text)) {
 		const path = ordinal
 			? request.context["一二三123".indexOf(ordinal[1]) % 3]
