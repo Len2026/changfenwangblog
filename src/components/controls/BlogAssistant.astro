@@ -1,17 +1,28 @@
 ---
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "@/config/profileConfig";
+import "@/styles/blog-assistant.css";
 
-const api = import.meta.env.PUBLIC_BLOG_AI_URL?.trim() || (import.meta.env.DEV ? "http://127.0.0.1:8766" : undefined);
+const api = import.meta.env.PUBLIC_BLOG_AI_URL?.trim();
+const icons = {
+	latest:"schedule", categories:"folder-open", random:"shuffle", about:"person-outline",
+	summary:"subject", outline:"format-list-bulleted", related:"read-more", graph:"account-tree",
+	series:"bookmarks", tags:"bookmarks", friends:"group",
+};
 ---
 
-<button id="ask-blog" type="button" aria-label="打开博客 AI 助手" title="问问博客助手"
-  aria-haspopup="dialog" aria-controls="blog-chat" data-api={api} hidden>
+<button id="ask-blog" type="button" aria-label="打开博客 AI 助手" title="问问博客助手（Alt + /）"
+  aria-haspopup="dialog" aria-keyshortcuts="Alt+/" aria-controls="blog-chat" data-api={api} hidden>
   <Icon name="material-symbols:auto-awesome-rounded" />AI
 </button>
+<div id="assistant-selection" role="group" aria-label="选中文字" hidden>
+  <button type="button" data-pick="ask"><Icon name="material-symbols:auto-awesome-rounded" />问问 AI</button>
+  <button type="button" data-pick="search">搜索</button>
+  <button type="button" data-pick="copy">复制</button>
+</div>
 <dialog id="blog-chat" aria-labelledby="blog-chat-title">
   <header>
-    <span class="mark"><Icon name="material-symbols:auto-awesome-rounded" /></span>
+    <span aria-hidden="true" class="mark"><Icon name="material-symbols:auto-awesome-rounded" /></span>
     <div class="identity">
       <strong id="blog-chat-title">{profileConfig.name}的博客助手</strong>
       <span id="chat-mode"></span>
@@ -19,248 +30,62 @@ const api = import.meta.env.PUBLIC_BLOG_AI_URL?.trim() || (import.meta.env.DEV ?
     <button type="button" aria-label="清空对话" title="清空对话" id="reset-chat">
       <Icon name="material-symbols:restart-alt-rounded" />
     </button>
+    <button type="button" aria-label="最大化窗口" aria-pressed="false" title="最大化窗口" id="expand-chat">
+      <Icon name="material-symbols:open-in-full-rounded" />
+      <Icon name="material-symbols:close-fullscreen-rounded" />
+    </button>
     <button type="button" aria-label="关闭助手" title="关闭" id="close-chat">
       <Icon name="material-symbols:close-rounded" />
     </button>
   </header>
   <div class="chat-scroll">
     <div id="chat-intro">
-      <h2>想读点什么？</h2>
-      <p>试试搜一篇文章，或问问正在读的内容。<br />点击引用就能回到原文。</p>
-      <div class="prompts">
-        <button type="button" data-summary hidden>总结这篇文章<Icon name="material-symbols:arrow-outward-rounded" /></button>
-        <button type="button" data-latest>推荐几篇文章<Icon name="material-symbols:arrow-outward-rounded" /></button>
-        {["LangGraph 是做什么的？", "博客是怎么部署的？", "博主做过哪些项目？"].map((text) => (
-          <button type="button">{text}<Icon name="material-symbols:arrow-outward-rounded" /></button>
-        ))}
+      <div class="greeting">
+        <svg viewBox="0 0 132 112" aria-hidden="true" fill="none" class="book-art">
+          <ellipse cx="67" cy="93" rx="46" ry="7" fill="currentColor" opacity=".09"/>
+          <g stroke-linejoin="round" stroke-linecap="round" stroke="currentColor">
+            <path d="M16 46 57 51 69 57 109 37 115 80 70 95 22 83Z" fill="currentColor" stroke-width="3"/>
+            <path d="M13 37Q44 35 63 52Q80 33 108 29L113 73Q82 79 69 91Q46 76 20 77Z" fill="var(--paper)" stroke-width="2.5"/>
+            <path d="M63 52 69 91M25 48Q42 48 51 56M27 57Q39 57 48 63M76 55Q85 46 98 43M77 64Q87 56 100 53" stroke-width="2.2" opacity=".53"/>
+            <path d="m64 5 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="currentColor"/>
+            <path d="M31 12v11m-5-5h10m56 51 2 15 4-5 6 2-2-15" stroke-width="2.6" />
+            <path d="M89 16Q121 5 119 27M7 68Q-3 53 8 45" stroke-dasharray="3 5" stroke-width="2" opacity=".6"/>
+          </g>
+        </svg>
+        <h2>今天想读点什么？</h2>
+        <p>查找站内文章，点击引用直达原文。</p>
       </div>
+      {Object.entries(icons).map(([key, icon])=>(
+        <template data-icon={key}><Icon name={`material-symbols:${icon}-rounded`} /></template>
+      ))}
+      <div class="prompts"></div>
+      <div class="section-title">试试这样问</div>
+      <div class="examples"></div>
     </div>
     <div role="log" aria-label="对话记录" aria-live="polite" aria-relevant="additions text"></div>
     <div class="follow-ups" role="group" aria-label="继续提问"></div>
   </div>
   <form>
+    <button type="button" class="reading-context" hidden><Icon name="material-symbols:menu-book-rounded" /><span></span></button>
+    <div class="selected-text" hidden>
+      <button type="button" data-remove aria-label="移除选文"><Icon name="material-symbols:close-rounded" /></button>
+      <blockquote></blockquote>
+      <button type="button" data-search>查找相关内容</button>
+      <details><summary>查看上下文</summary><div class="selection-context"></div></details>
+    </div>
+    <div class="command-menu" id="chat-commands" role="listbox" aria-label="快捷指令" hidden></div>
     <div class="composer">
-      <textarea rows="2" aria-label="提问" maxlength="400" placeholder="问问博客里的内容…" required></textarea>
-      <button type="submit" aria-label="发送问题" disabled>
-        <Icon name="material-symbols:arrow-upward-rounded" />
-      </button>
-      <button type="button" id="stop-chat" aria-label="停止回答" title="停止回答" hidden>
-        <Icon name="material-symbols:stop-rounded" />
-      </button>
+      <button type="button" id="slash-chat" aria-label="快捷指令" aria-controls="chat-commands" title="快捷指令">/</button>
+      <textarea rows="2" aria-label="提问" maxlength="400" placeholder="问问博客里的内容，或输入 /"></textarea>
+      <button type="submit" aria-label="发送问题" disabled><Icon name="material-symbols:arrow-upward-rounded" /></button>
+      <button type="button" id="stop-chat" aria-label="停止回答" title="停止回答" hidden><Icon name="material-symbols:stop-rounded" /></button>
     </div>
     <small>仅参考公开内容 · 请勿输入隐私信息</small>
   </form>
+  <span class="resize-handle" aria-hidden="true" title="拖动调整窗口大小"></span>
 </dialog>
 
 <script>
   import { initBlogAssistant } from "@/utils/blog-assistant";
-
   initBlogAssistant();
 </script>
-
-<style>
-  #ask-blog, #blog-chat {
-    --accent: oklch(0.5 0.14 var(--hue));
-    --ink: oklch(0.28 0.025 var(--hue));
-    --soft: color-mix(in srgb, var(--ink) 72%, transparent);
-    pointer-events: auto;
-  }
-  :global(.dark) #blog-chat {
-    --ink: oklch(0.93 0.01 var(--hue));
-    --accent: oklch(0.79 0.12 var(--hue));
-  }
-  #ask-blog, button, .mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  button {
-    cursor: pointer;
-    transition: background .2s, transform .2s;
-  }
-  #ask-blog[hidden], button[hidden] { display: none; }
-  #ask-blog {
-    width: 48px;
-    height: 48px;
-    gap: 2px;
-    border-radius: 16px;
-    font-size: 15px;
-    font-weight: 750;
-    color: white;
-    background: linear-gradient(140deg, oklch(.64 .16 var(--hue)), var(--accent));
-    box-shadow: 0 5px 18px color-mix(in srgb, var(--accent) 28%, transparent);
-  }
-  #ask-blog:hover { transform: translateY(-2px); }
-  #ask-blog :global(svg) { font-size: 18px; }
-  #blog-chat {
-    position: fixed;
-    inset: auto max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) auto;
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--keyboard, 0px));
-    width: min(400px, 100vw - 32px);
-    height: min(605px, var(--visible-height, 100dvh) - 48px);
-    max-height: none;
-    max-width: none;
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--line-divider);
-    border-radius: 24px;
-    background: var(--float-panel-bg);
-    color: var(--ink);
-    font-size: 15px;
-    line-height: 1.65;
-    box-shadow: 0 18px 64px #101a3833;
-  }
-  #blog-chat[open] { display: flex; flex-direction: column; }
-  #blog-chat::backdrop { background: #10142526; }
-  :global(html:has(#blog-chat[open])) { overflow: hidden; }
-  header, .composer {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  header {
-    padding: 14px 12px 14px 18px;
-    border-bottom: 1px solid var(--line-divider);
-  }
-  .identity { display: grid; min-width: 0; margin: 0 auto 0 4px; line-height: 1.45; }
-  .identity strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-  #chat-mode { color: var(--soft); font-size: 12px; }
-  #chat-mode::before {
-    content: "";
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    margin: 0 6px 2px 0;
-    background: var(--primary);
-  }
-  header button, .mark, form button {
-    width: 36px;
-    height: 36px;
-    color: var(--soft);
-    font-size: 21px;
-    border-radius: 12px;
-  }
-  .mark, header button:hover { background: var(--btn-regular-bg); color: var(--accent); }
-  .chat-scroll {
-    min-height: 0;
-    flex: 1;
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 18px;
-    background: linear-gradient(var(--btn-regular-bg), transparent 170px);
-  }
-  #chat-intro { padding: 6px 4px; }
-  h2 { font-size: 24px; font-weight: 700; }
-  p { color: var(--soft); margin: 6px 0 20px; }
-  .prompts { display: grid; gap: 9px; }
-  .prompts button {
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: 14px;
-    border: 1px solid var(--line-divider);
-    background: var(--float-panel-bg);
-  }
-  .prompts button:hover { background: var(--btn-regular-bg); color: var(--accent); }
-  .prompts :global(svg) { color: var(--accent); font-size: 18px; }
-  [role="log"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
-  [role="log"] :global(.question) {
-    justify-self: end;
-    max-width: 88%;
-    background: var(--btn-regular-bg-hover);
-    border-radius: 15px 15px 4px 15px;
-    padding: 8px 13px;
-  }
-  [role="log"] :global(.reply-title) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--accent);
-    margin-bottom: 4px;
-    font-size: 14px;
-  }
-  [role="log"] :global(.mode-note) { font-size: 13px; color: var(--soft); margin-bottom: 6px; }
-  [role="log"] :global(button), .follow-ups :global(button) {
-    padding: 6px 12px;
-    font-size: 13px;
-    color: var(--accent);
-    border-radius: 12px;
-    cursor: pointer;
-  }
-  [role="log"] :global(button:hover), .follow-ups :global(button:hover) {
-    background: var(--btn-regular-bg-hover);
-  }
-  [role="log"] :global(a) {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: 10px;
-    padding: 11px;
-    background: var(--btn-regular-bg);
-    border-radius: 14px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--accent);
-    line-height: 1.5;
-    white-space: normal;
-  }
-  [role="log"] :global(a:hover) { background: var(--btn-regular-bg-hover); }
-  [role="log"] :global(a span:first-child) {
-    flex: 0 0 21px;
-    border-radius: 6px;
-    line-height: 21px;
-    text-align: center;
-    font-size: 12px;
-    background: var(--float-panel-bg);
-  }
-  [role="log"] :global(a small) {
-    display: block;
-    color: var(--soft);
-    font-size: 12px;
-    margin-top: 3px;
-  }
-  .follow-ups:not(:empty) { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
-  .follow-ups :global(button) { border: 1px solid var(--line-divider); }
-  form { padding: 10px 14px 12px; }
-  .composer {
-    padding: 10px;
-    border: 1px solid var(--line-divider);
-    border-radius: 18px;
-  }
-  .composer:focus-within { border-color: var(--primary); }
-  textarea {
-    flex: 1;
-    min-width: 0;
-    resize: none;
-    font-size: 16px;
-    line-height: 1.4;
-    color: var(--ink);
-    background: transparent;
-    outline: 0;
-    padding: 2px 4px;
-  }
-  form button { color: var(--float-panel-bg); background: var(--accent); }
-  form button:disabled { opacity: .45; cursor: default; }
-  form small { display: block; text-align: center; color: var(--soft); margin-top: 8px; }
-  @media (max-width: 767px), (max-width: 1023px) and (max-height: 680px) {
-    #ask-blog { width: 42px; height: 42px; border-radius: 14px; font-size: 13px; }
-    #blog-chat {
-      right: max(8px, env(safe-area-inset-right));
-      bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--keyboard, 0px));
-      width: min(410px, 100vw - 16px);
-      height: min(630px, var(--visible-height, 100dvh) - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #ask-blog:hover { transform: none; }
-    button { transition: none; }
-  }
-  @media (max-height: 480px) {
-    header, form { padding-block: 6px; }
-    form small, #chat-mode { display: none; }
-    .composer { padding: 4px; }
-    textarea { height: 36px; }
-  }
-</style>
