@@ -346,11 +346,14 @@ html.is-page-transitioning .banner-home-text-overlay {
 
 /* 首页横幅标题下方的链接图标行（半透明圆按钮） */
 .banner-links {
+    flex-wrap: wrap;
     animation: banner-fadeInUp 0.3s ease-out 0.5s both;
 }
 
 .banner-link {
     display: inline-flex;
+    flex-shrink: 0;
+    white-space: nowrap;
     align-items: center;
     justify-content: center;
     width: 2.75rem;
@@ -380,6 +383,63 @@ html.is-page-transitioning .banner-home-text-overlay {
     padding: 0 1rem;
     gap: 0.5rem;
     font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+    .banner-home-text-overlay {
+        padding-inline: 1rem !important;
+    }
+
+    .banner-home-text-overlay > div {
+        width: 100% !important;
+    }
+
+    .banner-title {
+        font-size: min(var(--banner-title-size, 3rem), 9.5vw) !important;
+        text-wrap: balance;
+    }
+
+    .banner-link {
+        min-width: 44px;
+        min-height: 44px;
+        background: rgb(0 0 0 / 32%);
+        text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+    }
+
+    .banner-link-text {
+        padding-inline: 0.75rem;
+        gap: 0.375rem;
+    }
+}
+
+@media (max-width: 540px) {
+    /* 两行快捷入口居中，避免第三个按钮挤在第一行。 */
+    .banner-links {
+        max-width: 16rem;
+        align-self: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    /* 打字机轮播到较长的句子时，保持按钮的位置稳定。 */
+    .banner-subtitle:has(.typewriter) {
+        min-height: 2lh;
+        display: grid;
+        align-items: center;
+        text-wrap: balance;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 400px) {
+    .banner-home-text-overlay .banner-links {
+        max-width: 100%;
+        margin-top: 8px;
+        gap: 8px;
+    }
+
+    .banner-home-text-overlay .banner-title {
+        font-size: min(var(--banner-title-size, 3rem), 6vw, 12svh) !important;
+    }
 }
 
 /* banner 首页标题下有链接时，主内容容器会拦截点击；让容器不拦截、网格内容恢复可交互。

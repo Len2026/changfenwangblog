@@ -130,13 +130,15 @@ const hideSidebarOnPostPage =
 		width: calc(100vw - 2rem)
 		max-width: 20rem
 
-@media (max-width: 768px)
+/* 手机工具栏横排时，目录固定在工具栏上方，留出顶部导航和底部安全区。 */
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 680px)
 	.floating-toc-wrapper
-		--floating-toc-max-h: unquote("min(28rem, calc(100vh - 8rem))")
+		--floating-toc-max-h: unquote("min(28rem, calc(100dvh - 10rem - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)))")
 	.floating-toc-panel
-		width: calc(100vw - 1.5rem)
-		max-width: 20rem
-		bottom: calc(100% + 1rem)
+		position: fixed
+		right: unquote("max(12px, env(safe-area-inset-right, 0px))")
+		bottom: calc(5rem + env(safe-area-inset-bottom, 0px))
+		width: calc(100% - 24px - env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px))
 
 /* 暗色主题半透明效果 */
 :global(.dark) .floating-toc-panel

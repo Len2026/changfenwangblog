@@ -526,8 +526,11 @@ html[data-wallpaper-mode="fullscreen"] #wallpaper-wrapper .scroll-down-indicator
     pointer-events: none;
 }
 @media (max-width: 1023px) {
-    html[data-wallpaper-mode="fullscreen"] #wallpaper-wrapper .scroll-down-indicator {
-        bottom: 10rem;
+    html[data-wallpaper-mode="fullscreen"] body.is-home #wallpaper-wrapper .scroll-down-indicator {
+        bottom: max(5svh, env(safe-area-inset-bottom, 0px));
+    }
+    html[data-wallpaper-mode="fullscreen"] body.is-home #wallpaper-wrapper .scroll-down-indicator .scroll-down-icon {
+        font-size: clamp(44px, 9svh, 5rem);
     }
 }
 html[data-wallpaper-mode="fullscreen"] #wallpaper-wrapper .scroll-down-indicator .scroll-down-icon {

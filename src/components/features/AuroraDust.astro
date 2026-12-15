@@ -44,11 +44,13 @@ import { auroraDustConfig } from "@/config";
 	function start() {
 		const canvas = document.querySelector<HTMLCanvasElement>(".aurora-dust");
 		if (!canvas || canvas.dataset.init === "true") return;
-		canvas.dataset.init = "true";
-
 		const ctx = canvas.getContext("2d");
 		if (!ctx) return;
+		canvas.dataset.init = "true";
+		initParticles(canvas, ctx);
+	}
 
+	function initParticles(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
 		let width = 0;
 		let height = 0;
 		let dpr = 1;
@@ -97,12 +99,10 @@ import { auroraDustConfig } from "@/config";
 
 		function resize() {
 			dpr = Math.min(window.devicePixelRatio || 1, 2);
-			width = window.innerWidth;
-			height = window.innerHeight;
+			width = canvas.clientWidth;
+			height = canvas.clientHeight;
 			canvas.width = Math.floor(width * dpr);
 			canvas.height = Math.floor(height * dpr);
-			canvas.style.width = `${width}px`;
-			canvas.style.height = `${height}px`;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			build();
 		}
@@ -160,15 +160,19 @@ import { auroraDustConfig } from "@/config";
 			targetY = (e.clientY / window.innerHeight - 0.5) * 2;
 		}
 
-		resize();
-		play();
+		// 浅色模式和减少动态效果时，CSS 隐藏画布，同时暂停绘制以节省电量。
+		function syncPlayback() {
+			if (document.hidden || !canvas.getClientRects().length) {
+				pause();
+				return;
+			}
+			resize();
+			play();
+		}
 
-		window.addEventListener("resize", resize);
+		new ResizeObserver(syncPlayback).observe(canvas);
 		window.addEventListener("pointermove", onPointerMove, { passive: true });
-		document.addEventListener("visibilitychange", () => {
-			if (document.hidden) pause();
-			else play();
-		});
+		document.addEventListener("visibilitychange", syncPlayback);
 	}
 
 	if (document.readyState === "loading") {
