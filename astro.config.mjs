@@ -55,6 +55,7 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
 import { assistantConfig } from "./src/config/assistantConfig";
+import { assistantIntegration } from "./scripts/blog-assistant";
 
 const assistantEnabled = process.env.BLOG_ASSISTANT_ENABLED === undefined
     ? assistantConfig.enable
@@ -122,6 +123,7 @@ export default defineConfig({
     },
 
     integrations: [
+        ...(assistantEnabled ? [assistantIntegration()] : []),
         swup({
             theme: false,
             animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
@@ -356,6 +358,7 @@ export default defineConfig({
         }),
     },
     vite: {
+        define: { __BLOG_ASSISTANT_ENABLED__: JSON.stringify(assistantEnabled) },
         plugins: [tailwindcss()],
         server: {
             watch: {

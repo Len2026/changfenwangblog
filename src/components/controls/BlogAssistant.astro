@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "@/config/profileConfig";
 
-const api = import.meta.env.PUBLIC_BLOG_AI_URL?.trim();
+const api = import.meta.env.PUBLIC_BLOG_AI_URL?.trim() || (import.meta.env.DEV ? "http://127.0.0.1:8766" : undefined);
 ---
 
 <button id="ask-blog" type="button" aria-label="打开博客 AI 助手" title="问问博客助手"

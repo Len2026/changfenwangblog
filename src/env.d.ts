@@ -2,6 +2,7 @@
 /// <reference path="../.astro/types.d.ts" />
 
 declare global {
+	const __BLOG_ASSISTANT_ENABLED__: boolean;
 	interface ImportMetaEnv {
 		readonly MEILI_MASTER_KEY: string;
 		// 视图设置面板总开关，可在部署平台配置（true / 1 / on / yes 开启）
