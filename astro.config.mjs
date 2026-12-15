@@ -1,4 +1,5 @@
 import { setMaxListeners } from "node:events";
+import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
@@ -53,6 +54,11 @@ import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
+import { assistantConfig } from "./src/config/assistantConfig";
+
+const assistantEnabled = process.env.BLOG_ASSISTANT_ENABLED === undefined
+    ? assistantConfig.enable
+    : process.env.BLOG_ASSISTANT_ENABLED === "true";
 
 if (process.env.NODE_ENV === "development") {
     setMaxListeners(20);
@@ -358,6 +364,12 @@ export default defineConfig({
         },
         resolve: {
             alias: {
+                // 在解析组件时关闭入口，防止 Astro 在未渲染组件时仍打包其脚本及样式。
+                "@/components/controls/BlogAssistant.astro": fileURLToPath(new URL(
+                    assistantEnabled ? "./src/components/controls/BlogAssistant.astro"
+                        : "./src/components/controls/DisabledAssistant.astro",
+                    import.meta.url,
+                )),
                 "@rehype-callouts-theme": `rehype-callouts/theme/${siteConfig.post.rehypeCallouts.theme}`,
             },
         },
