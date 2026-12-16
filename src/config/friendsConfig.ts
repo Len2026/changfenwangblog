@@ -88,7 +88,7 @@ export const friendsConfig: FriendLink[] = [
     },
     {
         title: "萧小晓",
-        imgurl: "https://blog.lxlovo.top/assets/friends/png.png",
+        imgurl: "https://blog.lxlovo.top/assets/img/avatar.jpg?v=1.6.0",
         desc: "一个爱写文的菜鸡。",
         siteurl: "https://blog.lxlovo.top",
         tags: ["Blog"],
