@@ -4,15 +4,35 @@ export interface Citation {
 	heading: string;
 	excerpt: string;
 	tags?: string[];
+	parents?: string[];
+	kind?: string;
+	language?: string;
 }
 
 export interface BlogAnswer {
 	answer: string;
 	kind: string;
-	mode: "search" | "ai" | "fallback" | "catalog";
+	mode: "search" | "mock" | "ai" | "fallback" | "catalog";
 	sources: Citation[];
 	suggestion?: string | null;
 	confidence?: "high" | "related" | "none";
+}
+
+export const selectionTasks = {
+	explain: "解释选文",
+	summary: "概括",
+	translate: "翻译",
+	example: "找例子",
+	keywords: "关键词",
+	code: "解释代码",
+	comments: "添加注释",
+	function: "分析函数",
+} as const;
+export type SelectionTask = keyof typeof selectionTasks;
+export interface ProgressFrame {
+	type: "progress";
+	stage: string;
+	label: string;
 }
 
 export interface BlogQuestion {
@@ -20,6 +40,9 @@ export interface BlogQuestion {
 	path: string;
 	context: string[];
 	earlier?: string[];
+	action?: SelectionTask;
+	selection?: string;
+	progress?: boolean;
 }
 
 export interface PostMeta {
@@ -45,7 +68,9 @@ function validate(value: BlogAnswer): BlogAnswer {
 		!value.answer.trim() ||
 		(value.suggestion != null && typeof value.suggestion !== "string") ||
 		!Array.isArray(value.sources) ||
-		value.sources.length > 3
+		value.sources.length > 8 ||
+		!["search", "mock", "ai", "fallback", "catalog"].includes(value.mode) ||
+		value.answer.length > 32000
 	)
 		throw new Error();
 	for (const source of value.sources) {
@@ -60,6 +85,9 @@ function validate(value: BlogAnswer): BlogAnswer {
 			typeof source.title !== "string" ||
 			typeof source.heading !== "string" ||
 			typeof source.excerpt !== "string" ||
+			(source.parents !== undefined &&
+				(!Array.isArray(source.parents) ||
+					!source.parents.every((p) => typeof p === "string"))) ||
 			(source.tags !== undefined &&
 				(!Array.isArray(source.tags) ||
 					!source.tags.every((t) => typeof t === "string")))
@@ -73,6 +101,7 @@ function validate(value: BlogAnswer): BlogAnswer {
 async function readReply(
 	response: Response,
 	onDelta: (text: string) => void,
+	onProgress?: (frame: ProgressFrame) => void,
 ): Promise<BlogAnswer> {
 	if (!response.headers.get("content-type")?.includes("application/x-ndjson")) {
 		return validate(await response.json());
@@ -91,9 +120,20 @@ async function readReply(
 				if (!line.trim()) continue;
 				const frame = JSON.parse(line);
 				if (frame.type === "done") return validate(frame.result);
+				if (frame.type === "progress") {
+					if (
+						typeof frame.stage !== "string" ||
+						typeof frame.label !== "string" ||
+						frame.label.length > 160
+					)
+						throw new Error();
+					onProgress?.(frame);
+					continue;
+				}
 				if (frame.type !== "delta" || typeof frame.text !== "string")
 					throw new Error();
 				partial += frame.text;
+				if (partial.length > 32000) throw new Error();
 				onDelta(partial);
 			}
 			if (done) throw new Error();
@@ -241,6 +281,7 @@ export async function askBlog(
 	request: BlogQuestion,
 	signal: AbortSignal,
 	onDelta: (text: string) => void,
+	onProgress?: (frame: ProgressFrame) => void,
 ): Promise<BlogAnswer> {
 	if (api) {
 		try {
@@ -265,10 +306,12 @@ export async function askBlog(
 			}
 			if (response.status === 422)
 				throw new ChatError("提问内容无效，请修改后重试。");
-			if (response.ok) return await readReply(response, onDelta);
+			if (response.ok) return await readReply(response, onDelta, onProgress);
 		} catch (error) {
 			if (signal.aborted || error instanceof ChatError) throw error;
 		}
 	}
+	if (request.action)
+		throw new ChatError("选文处理暂不可用，可以先搜索相关内容。");
 	return catalog(request, signal);
 }

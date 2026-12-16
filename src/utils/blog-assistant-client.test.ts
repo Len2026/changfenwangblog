@@ -189,3 +189,46 @@ test("cancellation does not trigger a second request", async (t) => {
 	);
 	assert.equal(fetch.mock.callCount(), 1);
 });
+
+test("progress is separate from partial text and the authoritative final answer", async (t) => {
+	const frames = [
+		{ type: "progress", stage: "index", label: "已加载文章" },
+		{ type: "delta", text: "临时输出" },
+		{ type: "progress", stage: "verified", label: "引用编号已核对" },
+		{ type: "done", result: { ...result, mode: "mock", answer: "原文 [1]" } },
+	];
+	t.mock.method(globalThis, "fetch", async () =>
+		stream(frames.map((f) => JSON.stringify(f)).join("\n")),
+	);
+	const steps: string[] = [];
+	const parts: string[] = [];
+	const answer = await askBlog(
+		api,
+		{ ...question, progress: true },
+		new AbortController().signal,
+		(text) => parts.push(text),
+		(frame) => steps.push(frame.stage),
+	);
+	assert.deepEqual(parts, ["临时输出"]);
+	assert.deepEqual(steps, ["index", "verified"]);
+	assert.equal(answer.mode, "mock");
+	assert.equal(answer.answer, "原文 [1]");
+});
+
+test("a failed selection action never submits the text to a second endpoint", async (t) => {
+	const fetch = t.mock.method(
+		globalThis,
+		"fetch",
+		async () => new Response(null, { status: 503 }),
+	);
+	await assert.rejects(
+		askBlog(
+			api,
+			{ ...question, selection: "选文", action: "translate" },
+			new AbortController().signal,
+			() => {},
+		),
+		ChatError,
+	);
+	assert.equal(fetch.mock.callCount(), 1);
+});
