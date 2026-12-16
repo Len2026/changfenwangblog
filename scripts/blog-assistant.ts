@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 
 // No installs or shell commands. A missing sibling must never block writing or publishing.
-export function assistantIntegration(): AstroIntegration {
+export function assistantIntegration(summaries = false): AstroIntegration {
 	const cwd = resolve(process.cwd(), "../blog-ai-assistant");
 	const python = resolve(
 		cwd,
@@ -75,8 +75,10 @@ export function assistantIntegration(): AstroIntegration {
 			},
 			"astro:server:done": stop,
 			"astro:build:done": async ({ dir, logger }) => {
-				const task = start("build_index.py", [fileURLToPath(dir)], (s) =>
-					logger.warn(s),
+				const task = start(
+					"build_index.py",
+					[fileURLToPath(dir), ...(summaries ? ["--summaries"] : [])],
+					(s) => logger.warn(s),
 				);
 				if (task)
 					await new Promise<void>((done) => task.once("close", () => done()));

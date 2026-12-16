@@ -29,7 +29,7 @@ import RecommendedPost from "@/components/misc/RecommendedPost.astro";
 import SeriesNav from "@/components/misc/SeriesNav.astro";
 import SharePoster from "@/components/misc/SharePoster.svelte";
 import { coverImageConfig } from "@/config/coverImageConfig";
-import { assistantEnabled } from "@/config/assistantConfig";
+import { assistantEnabled, assistantFeatures } from "@/config/assistantConfig";
 import { licenseConfig } from "@/config/licenseConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
@@ -521,6 +521,21 @@ const seriesData = await getSeriesPosts(entry);
         </EncryptedPost>
       ) : (
         <>
+          {assistantFeatures.articleSummary && !entry.data.draft && !entry.data.password && (
+            <details class="assistant-summary" data-pagefind-ignore open hidden={!entry.data.description}>
+              <summary>
+                <Icon name="material-symbols:subject-rounded" />
+                <strong>本文速览</strong>
+                <span data-summary-label>作者摘要</span>
+              </summary>
+              <p>{entry.data.description}</p>
+              <div data-summary-points>
+                {headings.filter(h => h.depth === 2).slice(0, 4).map(h => (
+                  <a href={`#${encodeURIComponent(h.slug)}`}>{h.text.replace(/#$/, "")}</a>
+                ))}
+              </div>
+            </details>
+          )}
           <Markdown class="mb-6 markdown-content onload-animation">
             <Content />
           </Markdown>

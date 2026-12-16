@@ -54,7 +54,7 @@ import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
-import { assistantEnabled } from "./src/config/assistantConfig";
+import { assistantEnabled, assistantFeatures } from "./src/config/assistantConfig";
 import { assistantIntegration } from "./scripts/blog-assistant";
 
 if (process.env.NODE_ENV === "development") {
@@ -119,7 +119,7 @@ export default defineConfig({
     },
 
     integrations: [
-        ...(assistantEnabled ? [assistantIntegration()] : []),
+        ...(assistantEnabled ? [assistantIntegration(assistantFeatures.articleSummary)] : []),
         swup({
             theme: false,
             animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector

@@ -2,9 +2,13 @@ import {
 	askBlog,
 	type BlogQuestion,
 	ChatError,
+	type ProgressFrame,
 	type ReadingPost,
 	readCatalog,
+	type SelectionTask,
+	selectionTasks,
 } from "./blog-assistant-client";
+import { bindSummaries } from "./blog-assistant-summary";
 import {
 	action,
 	node,
@@ -49,6 +53,39 @@ export function initBlogAssistant(): void {
 			? ""
 			: configured ||
 				(local ? `http://127.0.0.1:${import.meta.env.DEV ? 8766 : 8765}` : "");
+	const graphEnabled = trigger.dataset.graph === "true";
+	const progressEnabled = trigger.dataset.progress === "true";
+	bindSummaries(api);
+	let tools: { actions: string[]; mock: boolean } | undefined;
+	function capabilities(data: { actions?: unknown; mode: string }) {
+		return {
+			actions: Array.isArray(data.actions)
+				? data.actions.filter((t) => typeof t === "string")
+				: [],
+			mock: data.mode === "mock",
+		};
+	}
+	// Selecting text checks capabilities only. The selection stays in the tab until a task is clicked.
+	async function getTools() {
+		const empty = { actions: [], mock: false };
+		if (!api) return empty;
+		if (tools) return tools;
+		try {
+			const res = await fetch(`${api}/health`, {
+				credentials: "omit",
+				referrerPolicy: "no-referrer",
+				cache: "no-store",
+				signal: AbortSignal.timeout(3500),
+			});
+			if (res.ok) {
+				tools = capabilities(await res.json());
+				return tools;
+			}
+		} catch {
+			/* The basic search and copy actions remain available. */
+		}
+		return empty;
+	}
 	let pending: AbortController | undefined;
 	let previous: ReadingAnswer | undefined;
 	let earlier: string[] = [];
@@ -103,7 +140,13 @@ export function initBlogAssistant(): void {
 				? "想找哪位博友？"
 				: "今天想读点什么？";
 		prompts.replaceChildren();
-		for (const cmd of pageActions(new URL(location.href), isPost)) {
+		for (const original of pageActions(new URL(location.href), isPost)) {
+			const cmd =
+				!graphEnabled && original === "/graph"
+					? isPost
+						? "/categories"
+						: "/about"
+					: original;
 			const button = action(commands[cmd], () => submit(cmd));
 			const icon = element<HTMLTemplateElement>(
 				intro,
@@ -179,17 +222,24 @@ export function initBlogAssistant(): void {
 		suggestions();
 		scroller.scrollTop = 0;
 	}
-	function showSelection(item: Highlight, ask: boolean) {
+	function showSelection(
+		item: Highlight,
+		op: "ask" | "search" | SelectionTask,
+	) {
 		if (pending) return;
 		selection = item;
 		element(quote, "blockquote").textContent = item.text;
 		element(quote, ".selection-context").textContent = item.context;
 		element<HTMLDetailsElement>(quote, "details").open = false;
 		open();
-		if (!ask) submit("");
+		if (op === "search") submit("");
+		else if (op !== "ask") submit(selectionTasks[op], undefined, op);
 	}
 
-	const hideToolbar = bindSelection(showSelection);
+	const hideToolbar =
+		trigger.dataset.selection === "true"
+			? bindSelection(showSelection, getTools)
+			: () => {};
 	const resize = bindWindow(chat, open, () => {
 		hideToolbar();
 		pending?.abort();
@@ -231,7 +281,28 @@ export function initBlogAssistant(): void {
 					if (!response.ok) throw new Error();
 					const data = await response.json();
 					if (signal.aborted) return;
-					mode = data.mode === "ai" ? "站内问答" : "本地知识库";
+					tools = capabilities(data);
+					if (
+						import.meta.env.DEV &&
+						local &&
+						trigger.dataset.debug === "true" &&
+						data.debug &&
+						["localhost", "127.0.0.1", "[::1]"].includes(
+							new URL(api, location.href).hostname,
+						)
+					) {
+						void import("./blog-assistant-debug")
+							.then(({ installInspector }) =>
+								installInspector(chat, api, data.retrieval),
+							)
+							.catch(() => {});
+					}
+					mode =
+						data.mode === "mock"
+							? "模拟问答"
+							: data.mode === "ai"
+								? "站内问答"
+								: "本地知识库";
 					if (data.updatedAt) {
 						const date = new Date(data.updatedAt);
 						mode += ` · ${date.getMonth() + 1}月${date.getDate()}日更新`;
@@ -242,6 +313,7 @@ export function initBlogAssistant(): void {
 				.catch(() => {
 					if (chat.open && !request.signal.aborted) {
 						mode = "文章目录";
+						tools = undefined;
 						status.title = "全文检索暂不可用";
 						update();
 					}
@@ -270,7 +342,7 @@ export function initBlogAssistant(): void {
 	}
 
 	type Retry = { request: BlogQuestion; reply: HTMLElement };
-	async function submit(raw: string, retry?: Retry) {
+	async function submit(raw: string, retry?: Retry, task?: SelectionTask) {
 		if (pending) return;
 		const cmd = raw.startsWith("/") ? raw.split(/\s+/)[0] : "";
 		if (cmd === "/clear") {
@@ -293,7 +365,9 @@ export function initBlogAssistant(): void {
 			input.setCustomValidity("");
 			return;
 		}
-		const request = retry?.request ?? {
+		const request: BlogQuestion = retry?.request ?? {
+			...(progressEnabled ? { progress: true } : {}),
+			...(selection && task ? { action: task, selection: selection.text } : {}),
 			question,
 			path: location.pathname,
 			context: previous?.sources.slice(0, 3).map((s) => s.url) ?? [],
@@ -307,17 +381,42 @@ export function initBlogAssistant(): void {
 		suggestions();
 		if (!retry) {
 			log.querySelector(".loading button")?.remove();
+			log.querySelector(".regenerate-answer")?.remove();
 			if (input.value.trim() === raw || input.value.startsWith("/"))
 				input.value = "";
 			if (log.childElementCount >= 48) {
 				log.firstElementChild?.remove();
 				log.firstElementChild?.remove();
 			}
-			message("question", cmd && commands[raw] ? commands[raw] : question);
+			message(
+				"question",
+				task
+					? `${selectionTasks[task]} · ${selection?.text}`
+					: cmd && commands[raw]
+						? commands[raw]
+						: question,
+			);
 			removeQuote();
 		}
 		const reply = retry?.reply ?? message("loading", "");
-		reply.textContent = "正在查找博客内容…";
+		reply.className = "loading";
+		const partial = node("div", "stream-text", "正在查找博客内容…");
+		reply.replaceChildren(partial);
+		const steps = node("details", "retrieval-steps");
+		const caption = node("summary");
+		const list = node("ol");
+		steps.append(caption, list);
+		function report(frame: ProgressFrame) {
+			if (
+				!progressEnabled ||
+				pending !== controller ||
+				list.childElementCount >= 10
+			)
+				return;
+			if (!steps.isConnected) reply.prepend(steps);
+			caption.textContent = frame.label;
+			list.append(node("li", "", frame.label));
+		}
 		update();
 		scroller.scrollTop = scroller.scrollHeight;
 		try {
@@ -326,10 +425,13 @@ export function initBlogAssistant(): void {
 				await catalog;
 				controller.signal.throwIfAborted();
 				result = runReading(
-					Object.hasOwn(commands, cmd) ? raw : "/help",
+					Object.hasOwn(commands, cmd) && (cmd !== "/graph" || graphEnabled)
+						? raw
+						: "/help",
 					posts,
 					current(),
 					submit,
+					graphEnabled,
 				);
 			} else if (cmd === "/summary" && !publicBody()) {
 				result = {
@@ -339,18 +441,27 @@ export function initBlogAssistant(): void {
 					sources: [],
 				};
 			} else {
-				result = await askBlog(api, request, controller.signal, (text) => {
-					if (pending !== controller) return;
-					const atBottom =
-						scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <
-						32;
-					reply.textContent = text;
-					if (atBottom) scroller.scrollTop = scroller.scrollHeight;
-				});
+				result = await askBlog(
+					api,
+					request,
+					controller.signal,
+					(text) => {
+						if (pending !== controller) return;
+						const atBottom =
+							scroller.scrollHeight -
+								scroller.scrollTop -
+								scroller.clientHeight <
+							32;
+						partial.textContent = text;
+						if (atBottom) scroller.scrollTop = scroller.scrollHeight;
+					},
+					report,
+				);
 				if (result.mode === "catalog") mode = "文章目录";
 			}
 			if (pending !== controller) return;
 			if (
+				!retry &&
 				previous?.sources[0] &&
 				previous.sources[0].url !== result.sources[0]?.url
 			) {
@@ -358,6 +469,16 @@ export function initBlogAssistant(): void {
 			}
 			previous = result;
 			renderAnswer(reply, result, posts, cmd ? "" : question, api);
+			const title = element(reply, ".reply-title");
+			if (list.childElementCount && result.mode !== "catalog") {
+				caption.textContent = `查看检索过程 · ${list.childElementCount} 步`;
+				title.after(steps);
+			}
+			if (["mock", "ai", "fallback"].includes(result.mode)) {
+				const again = action("重新生成", () => submit(raw, { request, reply }));
+				again.classList.add("regenerate-answer");
+				title.querySelector("strong")?.after(again);
+			}
 		} catch (error) {
 			if (pending !== controller) return;
 			reply.textContent =
@@ -397,6 +518,7 @@ export function initBlogAssistant(): void {
 		menu.replaceChildren();
 		if (input.value.startsWith("/") && !pending) {
 			for (const [cmd, label] of Object.entries(commands)) {
+				if (!graphEnabled && cmd === "/graph") continue;
 				if (!publicBody() && ["/summary", "/outline", "/section"].includes(cmd))
 					continue;
 				if (!cmd.startsWith(input.value.toLowerCase())) continue;

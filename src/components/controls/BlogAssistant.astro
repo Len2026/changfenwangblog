@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { assistantFeatures } from "@/config/assistantConfig";
 import { profileConfig } from "@/config/profileConfig";
 import "@/styles/blog-assistant.css";
 
@@ -12,14 +13,19 @@ const icons = {
 ---
 
 <button id="ask-blog" type="button" aria-label="打开博客 AI 助手" title="问问博客助手（Alt + /）"
-  aria-haspopup="dialog" aria-keyshortcuts="Alt+/" aria-controls="blog-chat" data-api={api} hidden>
+  aria-haspopup="dialog" aria-keyshortcuts="Alt+/" aria-controls="blog-chat" data-api={api}
+  data-progress={String(assistantFeatures.retrievalProgress)}
+  data-selection={String(assistantFeatures.selection)}
+  data-graph={String(assistantFeatures.graph)}
+  data-debug={import.meta.env.DEV && assistantFeatures.debugPanel ? "true" : undefined} hidden>
   <Icon name="material-symbols:auto-awesome-rounded" />AI
 </button>
-<div id="assistant-selection" role="group" aria-label="选中文字" hidden>
+{assistantFeatures.selection && <div id="assistant-selection" role="group" aria-label="选中文字" hidden>
   <button type="button" data-pick="ask"><Icon name="material-symbols:auto-awesome-rounded" />问问 AI</button>
   <button type="button" data-pick="search">搜索</button>
   <button type="button" data-pick="copy">复制</button>
-</div>
+  <div class="selection-tools" hidden></div>
+</div>}
 <dialog id="blog-chat" aria-labelledby="blog-chat-title">
   <header>
     <span aria-hidden="true" class="mark"><Icon name="material-symbols:auto-awesome-rounded" /></span>

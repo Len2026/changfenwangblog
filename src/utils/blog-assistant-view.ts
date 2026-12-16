@@ -96,7 +96,14 @@ function sourceCard(
 	);
 	const text = node("span", "source-label");
 	text.append(marked(source.heading || source.title, question));
-	if (source.heading) text.append(node("small", "", source.title));
+	if (source.heading)
+		text.append(
+			node(
+				"small",
+				"",
+				[...new Set([source.title, ...(source.parents ?? [])])].join(" › "),
+			),
+		);
 	link.append(text);
 	if (
 		post?.cover?.startsWith("/") &&
@@ -156,6 +163,7 @@ export function renderAnswer(
 ): void {
 	const labels: Record<string, string> = {
 		quote: "站内摘录",
+		selection: "选文摘录",
 		summary: "文章摘要",
 		detail: "原文详情",
 		empty: "未找到答案",
@@ -167,7 +175,11 @@ export function renderAnswer(
 	};
 	const header = node("div", "reply-title");
 	const label =
-		data.mode === "ai" ? "AI 回答" : labels[data.kind] || "站内推荐";
+		data.mode === "ai"
+			? "AI 回答"
+			: data.mode === "mock"
+				? "模拟回答 · 基于原文"
+				: labels[data.kind] || "站内推荐";
 	header.append(node("strong", "", label));
 	const refs = data.sources.map(
 		(s, i) =>
@@ -191,13 +203,22 @@ export function renderAnswer(
 				"div",
 				"mode-note",
 				data.mode === "fallback"
-					? "模型不可用，已改用站内检索。"
+					? "生成失败或引用无效，已切回站内原文。"
 					: "全文服务暂时不可用，已切换到文章目录。",
 			),
 		);
 	}
 	const body = node("div", "answer-text");
-	body.append(marked(data.answer, question));
+	if (data.mode === "mock" || data.mode === "ai") {
+		body.textContent = data.answer;
+		void import("./blog-assistant-markdown")
+			.then(({ renderMarkdown }) => {
+				if (body.isConnected) renderMarkdown(body, data.answer, data.sources);
+			})
+			.catch(() => {
+				body.textContent = data.answer;
+			});
+	} else body.append(marked(data.answer, question));
 	reply.append(body);
 	if (data.extra) reply.append(data.extra);
 	data.sources.forEach((source, index) => {
@@ -315,6 +336,7 @@ export function runReading(
 	posts: ReadingPost[],
 	current: ReadingPost | undefined,
 	run: (q: string) => void,
+	graphEnabled = true,
 ): ReadingAnswer {
 	const reply = (
 		answer: string,
@@ -331,8 +353,10 @@ export function runReading(
 	const filter = args.join(" ");
 	const list = node("div", "reading-list");
 	if (name === "/help") {
-		for (const [cmd, label] of Object.entries(commands))
+		for (const [cmd, label] of Object.entries(commands)) {
+			if (!graphEnabled && cmd === "/graph") continue;
 			list.append(action(`${cmd}   ${label}`, () => run(cmd)));
+		}
 		return reply("输入 / 选择指令。Alt + / 打开或关闭助手。", [], list);
 	}
 	if (name === "/friends") {
@@ -356,7 +380,7 @@ export function runReading(
 			pool[Math.floor(Math.random() * pool.length)] ?? posts[0],
 		]);
 	}
-	if (name === "/graph")
+	if (name === "/graph" && graphEnabled)
 		return reply(
 			"点击主题节点，查看与它关联的文章。",
 			[],

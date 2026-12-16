@@ -1,4 +1,8 @@
-import type { ReadingPost } from "./blog-assistant-client";
+import {
+	type ReadingPost,
+	type SelectionTask,
+	selectionTasks,
+} from "./blog-assistant-client";
 
 export function element<T extends HTMLElement = HTMLElement>(
 	root: ParentNode,
@@ -72,15 +76,22 @@ export interface Highlight {
 }
 
 export function bindSelection(
-	onPick: (picked: Highlight, ask: boolean) => void,
+	onPick: (
+		picked: Highlight,
+		operation: "ask" | "search" | SelectionTask,
+	) => void,
+	getTools: () => Promise<{ actions: string[]; mock: boolean }>,
 ): () => void {
 	const bar = element(document, "#assistant-selection");
+	const tools = element(bar, ".selection-tools");
 	let picked: Highlight | undefined;
 	let timer = 0;
 	function hide() {
 		clearTimeout(timer);
 		picked = undefined;
 		bar.hidden = true;
+		tools.hidden = true;
+		tools.replaceChildren();
 	}
 	function update() {
 		hide();
@@ -104,7 +115,7 @@ export function bindSelection(
 		if (
 			!start ||
 			start.closest(
-				"button,pre,textarea,input,[contenteditable],[hidden],[data-pagefind-ignore]",
+				"button,textarea,input,[contenteditable],[hidden],[data-pagefind-ignore]",
 			)
 		)
 			return;
@@ -119,23 +130,51 @@ export function bindSelection(
 					),
 			)
 			.at(-1);
+		const code = !!start.closest("pre");
 		const fragment =
-			start.closest("p,li,blockquote,td,h2,h3,h4,h5,h6") ?? start;
+			start.closest("pre,p,li,blockquote,td,h2,h3,h4,h5,h6") ?? start;
 		const context = fragment.textContent?.trim() || text;
-		picked = { text, context, heading };
+		const item = { text, context: context.slice(0, 1000), heading };
+		picked = item;
 		bar.hidden = false;
-		const left = Math.min(
-			innerWidth - bar.offsetWidth - 8,
-			Math.max(8, rect.left + (rect.width - bar.offsetWidth) / 2),
-		);
-		const above = rect.top - bar.offsetHeight - 10;
-		bar.style.left = `${left}px`;
-		bar.style.top = `${Math.max(
-			6,
-			above > 8
-				? above
-				: Math.min(innerHeight - bar.offsetHeight - 6, rect.bottom + 10),
-		)}px`;
+		function place() {
+			const left = Math.min(
+				innerWidth - bar.offsetWidth - 8,
+				Math.max(8, rect.left + (rect.width - bar.offsetWidth) / 2),
+			);
+			const above = rect.top - bar.offsetHeight - 10;
+			bar.style.left = `${left}px`;
+			bar.style.top = `${Math.max(
+				6,
+				above > 8
+					? above
+					: Math.min(innerHeight - bar.offsetHeight - 6, rect.bottom + 10),
+			)}px`;
+		}
+		place();
+		void getTools().then(({ actions, mock }) => {
+			if (picked !== item || bar.hidden) return;
+			const available: SelectionTask[] = code
+				? ["code", "comments", "function"]
+				: ["explain", "summary", "translate", "example", "keywords"];
+			for (const task of available) {
+				if (!actions.includes(task)) continue;
+				const button = document.createElement("button");
+				button.type = "button";
+				button.dataset.pick = task;
+				button.textContent =
+					mock && task === "translate" ? "术语对照" : selectionTasks[task];
+				tools.append(button);
+			}
+			if (!tools.childElementCount) return;
+			if (mock) {
+				const label = document.createElement("span");
+				label.textContent = "模拟";
+				tools.prepend(label);
+			}
+			tools.hidden = false;
+			place();
+		});
 	}
 	document.addEventListener("selectionchange", () => {
 		if (bar.contains(document.activeElement)) return;
@@ -168,7 +207,10 @@ export function bindSelection(
 		}
 		hide();
 		getSelection()?.removeAllRanges();
-		onPick(item, button.dataset.pick === "ask");
+		const op = button.dataset.pick ?? "";
+		if (op === "ask" || op === "search") onPick(item, op);
+		else if (Object.hasOwn(selectionTasks, op))
+			onPick(item, op as SelectionTask);
 	};
 	return hide;
 }
